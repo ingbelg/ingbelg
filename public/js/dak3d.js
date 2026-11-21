@@ -103,6 +103,8 @@
       if (active >= 0) steps[active].classList.remove('is-active');
       steps[best].classList.add('is-active');
       active = best;
+      // de scrolhint verdwijnt zodra de opbouw begint, en komt terug bovenaan de sectie
+      sec.classList.toggle('is-started', best > 0);
     }
   }
 

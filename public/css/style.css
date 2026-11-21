@@ -1055,13 +1055,21 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
 
 /* ============ UW DAK, LAAG PER LAAG (startpagina, vooraf gerenderde 3D-beelden) ============ */
 .dak3d{background:var(--white)}
-.dak3d__grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:start}
+.dak3d__grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,3.5vw,64px);align-items:start}
 .dak3d__stage{position:sticky;top:112px;aspect-ratio:4/3;width:100%}
 .dak3d__stage img,.dak3d__stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dak3d__poster:not([src]){visibility:hidden}
 .dak3d__canvas{opacity:0;transition:opacity .5s var(--ease)}
 .dak3d.is-live .dak3d__canvas{opacity:1}
 .dak3d.is-live .dak3d__poster{visibility:hidden}
+.dak3d__hint{display:none;position:absolute;left:3%;top:3%;z-index:2;margin:0;align-items:center;gap:8px;
+  background:var(--ink);color:#fff;font:700 14px/1 var(--font-body);padding:10px 16px 10px 18px;border-radius:999px;box-shadow:var(--shadow);white-space:nowrap;
+  transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.dak3d__hint svg{animation:dak3dHint 1.6s var(--ease) infinite}
+@keyframes dak3dHint{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+.dak3d__hint-short{display:none}
+.dak3d.is-js .dak3d__hint{display:inline-flex}
+.dak3d.is-started .dak3d__hint{opacity:0;transform:translateY(-8px);pointer-events:none}
 .dak3d__steps{list-style:none;margin:0;padding:0}
 .dak3d__step{min-height:58vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:28px 0;border-top:1px solid var(--line)}
 .dak3d__step:first-child{border-top:0}
@@ -1077,6 +1085,9 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
   .dak3d__grid{grid-template-columns:1fr;gap:0}
   .dak3d__stage{top:70px;z-index:2;background:var(--white);box-shadow:0 14px 18px -16px rgba(14,17,22,.25)}
   .dak3d__step{min-height:52vh;padding:22px 0}
+  .dak3d__hint{top:2%;left:2%;font-size:12px;padding:7px 10px 7px 12px;gap:6px}
+  .dak3d__hint-long{display:none}
+  .dak3d__hint-short{display:inline}
   .dak3d__step:first-child{border-top:1px solid var(--line)}
 }
 @media (prefers-reduced-motion:reduce){
