@@ -16,7 +16,7 @@ interface PageBase {
   h1Sub: string;
   lead: string;
   crumb: string;                // korte naam in het kruimelpad (zichtbaar + BreadcrumbList)
-  hero: { src: string; alt: string; srcset?: string };
+  hero: { src: string; alt: string; srcset?: string; credit?: { author: string; href: string; license: string; licenseHref: string } }; // credit: foto van derden (CC), naamsvermelding
   heroWhatsapp?: boolean;       // tweede knop in de hero: foto via WhatsApp i.p.v. telefoon (telefoon staat dan in de regel eronder)
   noWarrantyClaim?: boolean;    // geen garantietermijn in de vertrouwensbalk (bv. herstellingen: bewust niet beloofd)
   ogImage?: string;

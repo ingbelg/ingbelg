@@ -16,7 +16,10 @@ import Icon from '../site/Icon.astro';
     <div class="services">
       {services.map((s) => (
         <article class="svc reveal">
-          <div class="svc__img"><img src={s.data.image} alt={s.data.title} width={s.data.imageWidth} height={s.data.imageHeight} loading="lazy" /></div>
+          <div class="svc__img"><img src={s.data.image} alt={s.data.title} width={s.data.imageWidth} height={s.data.imageHeight} loading="lazy" />
+            {s.data.imageCredit && (
+              <p class="photo-credit">Foto: <a href={s.data.imageCredit.href} target="_blank" rel="noopener">{s.data.imageCredit.author}</a>, <a href={s.data.imageCredit.licenseHref} target="_blank" rel="noopener license">{s.data.imageCredit.license}</a>, bijgesneden</p>
+            )}</div>
           <div class="svc__body">
             <span class="svc__num">{s.data.num}</span>
             <h3>{s.data.page ? <a href={s.data.page}>{s.data.title}</a> : s.data.title}</h3>

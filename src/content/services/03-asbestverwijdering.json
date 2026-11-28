@@ -1,7 +1,7 @@
 {
   "num": "03",
   "title": "Asbestdak vervangen",
-  "image": "/assets/services/asbestverwijdering.webp",
+  "image": "/assets/services/asbestleien.webp",
   "description": "Asbestleien of golfplaten van vóór 2001? We halen ze er veilig af, voeren ze correct af en leggen in dezelfde werf uw nieuwe, geïsoleerde dak. U krijgt het attest van de verwijdering, dat u ook nodig hebt voor de premie.",
   "tags": [
     "Veilige verwijdering",
@@ -10,10 +10,16 @@
     "Nieuw dak in één werf"
   ],
   "imageWidth": 1600,
-  "imageHeight": 1067,
+  "imageHeight": 1066,
   "page": "/asbestdak-vervangen",
   "extra": {
     "href": "/asbestdak-regels",
     "label": "Asbestdak: de regels"
+  },
+  "imageCredit": {
+    "author": "Amiant",
+    "href": "https://commons.wikimedia.org/wiki/File:Asbest_leien_-_Asbestos_Roof_Shingles.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseHref": "https://creativecommons.org/licenses/by-sa/3.0/deed.nl"
   }
 }

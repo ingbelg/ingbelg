@@ -13,6 +13,7 @@ const services = defineCollection({
     tags: z.array(z.string()),
     page: z.string().optional(), // pad naar de eigen dienstpagina, bv. "/hellend-dak"
     extra: z.object({ href: z.string(), label: z.string() }).optional(), // tweede verwijzing, bv. naar een uitlegpagina
+    imageCredit: z.object({ author: z.string(), href: z.string(), license: z.string(), licenseHref: z.string() }).optional(), // foto van derden met CC-licentie: naamsvermelding op de foto
   }),
 });
 

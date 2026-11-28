@@ -39,4 +39,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
       ? <a href={`tel:${facts.phoneE164}`}>Bel {facts.phone}</a>
       : <a href={wa} target="_blank" rel="noopener">Stuur een foto via WhatsApp</a>}</p>
   </div>
+  {page.hero.credit && (
+    <p class="photo-credit photo-credit--hero">Foto: <a href={page.hero.credit.href} target="_blank" rel="noopener">{page.hero.credit.author}</a>, <a href={page.hero.credit.licenseHref} target="_blank" rel="noopener license">{page.hero.credit.license}</a>, bijgesneden</p>
+  )}
 </section>
