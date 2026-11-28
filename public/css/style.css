@@ -1054,10 +1054,10 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
 }
 
 /* ============ UW DAK, LAAG PER LAAG (startpagina, vooraf gerenderde 3D-beelden) ============ */
-.dak3d{background:var(--soft)}
+.dak3d{background:var(--soft)}   /* = achtergrond van de beelden (convert-frames.cjs, #F6F7F9): het huis staat zonder kader op de sectie */
 .dak3d + .usp{margin-top:0}
 .dak3d__grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,3.5vw,64px);align-items:start}
-.dak3d__stage{position:sticky;top:112px;aspect-ratio:4/3;width:100%;background:var(--white);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+.dak3d__stage{position:sticky;top:112px;aspect-ratio:4/3;width:100%}
 .dak3d__stage img,.dak3d__stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dak3d__poster:not([src]){visibility:hidden}
 .dak3d__canvas{opacity:0;transition:opacity .5s var(--ease)}
@@ -1084,7 +1084,7 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
 .dak3d__cta{margin-top:22px}
 @media (max-width:900px){
   .dak3d__grid{grid-template-columns:1fr;gap:0}
-  .dak3d__stage{top:70px;z-index:2;border-radius:var(--r);box-shadow:0 14px 22px -16px rgba(14,17,22,.3)}
+  .dak3d__stage{top:70px;z-index:2;background:var(--soft)}
   .dak3d__step{min-height:52vh;padding:22px 0}
   .dak3d__hint{top:2%;left:2%;font-size:12px;padding:7px 10px 7px 12px;gap:6px}
   .dak3d__hint-long{display:none}
