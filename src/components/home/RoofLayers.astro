@@ -1,0 +1,95 @@
+---
+/* Startpagina — UW DAK, LAAG PER LAAG
+   Eigen 3D-model (Blender), vooraf gerenderd: 73 beelden in /assets/dak3d/{d,m}/fNN.webp.
+   Geen WebGL: /js/dak3d.js laadt de beelden pas vlak voor de sectie en kiest het beeld volgens het scrollen.
+   Zonder JS of met 'minder beweging': één stilstaand beeld met alle lagen. Teksten = wat al op de site staat. */
+import facts from '../../data/site-facts.json';
+
+const FRAMES = 73;
+const LAST = FRAMES - 1;
+/* Opbouw zoals INGBELG het doet (bevestigd door de zaakvoerder, 19/11/2026):
+   kepers, dampscherm, isolatie, onderdak, sarkinglatten, panlatten, dakpannen.
+   In de animatie komt elke laag in 12 beelden: dampscherm 12, PIR 24, onderdak 36, sarkinglatten 48, panlatten 60, pannen 72. */
+const steps = [
+  {
+    frame: 0, title: 'Tot op de kepers',
+    text: 'We vernieuwen uw dak tot op de kepers: de oude pannen of leien gaan eraf.',
+    link: { href: '/hellend-dak', label: 'Meer over hellend dak vernieuwen' },
+  },
+  {
+    frame: 12, title: 'Een dampscherm',
+    text: 'Eerst komt er een dampscherm op de kepers. Het houdt het vocht uit de woning weg van de isolatie.',
+  },
+  {
+    frame: 24, title: 'PIR-isolatie, meestal 12 tot 16 cm',
+    text: 'Zo haalt de nieuwe isolatie een Rd-waarde van minstens 4,5 m²K/W, de waarde voor de dakpremie.',
+    badge: { href: '/premies-dakwerken-2026', label: 'Telt mee voor de dakpremie' },
+    link: { href: '/dakisolatie', label: 'Meer over dakisolatie' },
+  },
+  {
+    frame: 36, title: 'Een nieuw onderdak',
+    text: 'Over de isolatie komt een nieuw onderdak. Het beschermt de isolatie langs boven.',
+  },
+  {
+    frame: 60, title: 'Sarkinglatten en panlatten',
+    text: 'Op het onderdak komen sarkinglatten in de richting van de helling, en daarop de panlatten: de basis voor de dakbedekking.',
+  },
+  {
+    frame: LAST, title: 'Dakpannen of natuurleien',
+    text: `Daarna is uw dak waterdicht en geïsoleerd, met ${facts.warrantyYears} jaar schriftelijke garantie.`,
+    link: { href: '/hellend-dak', label: 'Meer over hellend dak vernieuwen' },
+    cta: true,
+  },
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+const ALT = 'Doorsnede van een dak: kepers, dampscherm, PIR-isolatie, onderdak, sarkinglatten, panlatten en dakpannen, naast een plat dak in EPDM';
+---
+<section class="section dak3d" id="dakopbouw" data-frames={FRAMES}>
+  <div class="container">
+    <header class="sechead reveal">
+      <p class="eyebrow"><span class="eyebrow__bar"></span>Zo bouwen wij uw dak op</p>
+      <h2 class="h2">Uw dak, <em>laag per laag</em></h2>
+      <p class="sechead__sub">Scrol verder en zie hoe een dak van INGBELG wordt opgebouwd, van de kepers tot de pannen.</p>
+    </header>
+
+    <div class="dak3d__grid">
+      <div class="dak3d__stage">
+        {/* Beeld en script pas na de eerste interactie (scrollen, tikken, toets): tijdens het laden van de pagina
+            gebeurt hier niets, anders gaat de TBT op de telefoon omhoog (gemeten 16-17/11/2026). Zonder JS: <noscript>. */}
+        <img class="dak3d__poster" data-src={`/assets/dak3d/d/f${pad(LAST)}.webp`}
+             data-srcset={`/assets/dak3d/m/f${pad(LAST)}.webp 640w, /assets/dak3d/d/f${pad(LAST)}.webp 1000w`}
+             sizes="(max-width: 900px) 100vw, 640px" width="1000" height="750" decoding="async" alt={ALT} />
+        <noscript><img class="dak3d__poster" src={`/assets/dak3d/d/f${pad(LAST)}.webp`} width="1000" height="750" alt={ALT} /></noscript>
+        <canvas class="dak3d__canvas" width="1000" height="750" aria-hidden="true"></canvas>
+        <p class="dak3d__hint" aria-hidden="true"><span class="dak3d__hint-long">Scrol om het dak op te bouwen</span><span class="dak3d__hint-short">Scrol verder</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></p>
+      </div>
+
+      <ol class="dak3d__steps">
+        {steps.map((s, i) => (
+          <li class="dak3d__step" data-frame={s.frame}>
+            <span class="dak3d__num">{pad(i + 1)}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            {s.badge && <a class="dak3d__badge" href={s.badge.href}>{s.badge.label}</a>}
+            {s.link && <a class="adv__more" href={s.link.href}>{s.link.label}</a>}
+            {s.cta && (
+              <a class="btn btn--primary dak3d__cta" href="#contact"><span>Vraag een gratis plaatsbezoek</span></a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+<script is:inline>
+(function () {
+  var ev = ['scroll', 'pointerdown', 'touchstart', 'keydown'], done = false;
+  function go() {
+    if (done) return; done = true;
+    ev.forEach(function (e) { removeEventListener(e, go); });
+    var s = document.createElement('script'); s.src = '/js/dak3d.js'; s.async = true; document.body.appendChild(s);
+  }
+  ev.forEach(function (e) { addEventListener(e, go, { passive: true }); });
+  if (location.hash === '#dakopbouw') addEventListener('load', go);
+})();
+</script>
