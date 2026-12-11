@@ -3,6 +3,8 @@
 import type { ServiceValue } from '../data/navigation';
 
 export interface Img { src: string; alt: string; w: number; h: number }
+/** Werffoto met korte zichtbare onderschrift; srcset = kleinere versie voor gsm. */
+export interface WerfPhoto extends Img { caption: string; srcset?: string }
 
 /** Velden die elke pagina heeft. */
 interface PageBase {
@@ -37,7 +39,7 @@ export interface ServicePageData extends PageBase {
   doTicks: string[];
   doImages: [Img, Img];
   ba?: boolean;                 // voor/na-sliders tonen
-  photos?: Img[];
+  photos?: { title: string; items: WerfPhoto[] }; // foto's van één echte werf, in de volgorde van het werk
 }
 
 /** Uitlegpagina (gids): Article-schema, bronnen en controledatum. */

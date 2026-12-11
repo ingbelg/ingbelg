@@ -7,7 +7,7 @@ interface Props { page: LandingData }
 const { page } = Astro.props;
 const { svc } = pageKinds(page);
 ---
-{svc && (svc.ba || (svc.photos && svc.photos.length)) && (
+{svc && (svc.ba || (svc.photos && svc.photos.items.length)) && (
   <section class="section" id="realisaties">
     <div class="container">
       <header class="sechead sechead--center reveal">
@@ -40,11 +40,19 @@ const { svc } = pageKinds(page);
           </div>
         </div>
       )}
-      {svc.photos && svc.photos.length > 0 && (
-        <div class="roof__stack" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:28px">
-          {svc.photos.map((ph) => (
-            <img src={ph.src} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" style="width:100%;height:auto;border-radius:14px;display:block">
-          ))}
+      {svc.photos && svc.photos.items.length > 0 && (
+        <div class="werf">
+          <h3 class="werf__title reveal">{svc.photos.title}</h3>
+          <ol class="werf__grid">
+            {svc.photos.items.map((ph, i) => (
+              <li class="werf__item reveal">
+                <figure>
+                  <img src={ph.src} srcset={ph.srcset} sizes={ph.srcset ? '(max-width:700px) 50vw, 25vw' : undefined} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async">
+                  <figcaption><span class="werf__nr">{i + 1}</span>{ph.caption}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ol>
         </div>
       )}
     </div>
