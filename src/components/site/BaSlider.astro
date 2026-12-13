@@ -1,0 +1,19 @@
+---
+/* Voor/na-schuifregelaar (zelfde opmaak en JS als op de startpagina: public/js/main.js "Voor/na sliders").
+   Let op: de bovenste, afgesneden laag heet in de CSS "after" maar toont links de VOOR-foto. */
+import type { Img } from '../../types/pages';
+
+interface Props { voor: Img; na: Img; label?: string }
+const { voor, na, label } = Astro.props;
+---
+<div class="ba">
+  <div class="ba__slider">
+    <div class="ba__img ba__img--before"><img src={na.src} alt={na.alt} width={na.w} height={na.h} loading="lazy" decoding="async"></div>
+    <div class="ba__img ba__img--after"><img src={voor.src} alt={voor.alt} width={voor.w} height={voor.h} loading="lazy" decoding="async"></div>
+    <input class="ba__range" type="range" min="0" max="100" value="50" aria-label="Sleep om voor en na te vergelijken">
+    <div class="ba__handle" aria-hidden="true"></div>
+    <span class="ba__tag ba__tag--before">Voor</span>
+    <span class="ba__tag ba__tag--after">Na</span>
+  </div>
+  {label && <p class="ba__label">{label}</p>}
+</div>

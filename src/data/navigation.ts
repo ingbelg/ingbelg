@@ -49,6 +49,7 @@ export const FOOTER_SERVICES_HOME = pick(['hellend', 'plat', 'isolatie', 'asbest
 /** Footer "Diensten" op dienstpagina's en gidsen (+ twee algemene links onderaan). */
 export const FOOTER_SERVICES_LANDING: NavLink[] = [
   ...pick(['hellend', 'plat', 'isolatie', 'asbest', 'gevel', 'timmer', 'herstel'], 'landingLabel'),
+  { href: '/realisaties', label: 'Realisaties' },
   { href: '/handig-om-te-weten', label: 'Handig om te weten' },
   { href: '/#diensten', label: 'Alle diensten' },
 ];
@@ -56,7 +57,7 @@ export const FOOTER_SERVICES_LANDING: NavLink[] = [
 /** Footer "Navigatie" op de startpagina (ankers op dezelfde pagina). */
 export const FOOTER_NAV_HOME: NavLink[] = [
   { href: '#over', label: 'Over ons' },
-  { href: '#realisaties', label: 'Realisaties' },
+  { href: '/realisaties', label: 'Realisaties' },
   { href: '#reviews', label: 'Reviews' },
   { href: '#voordelen', label: 'Onze afspraken' },
   { href: '#calculator', label: 'Premies & btw' },

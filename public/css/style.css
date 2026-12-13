@@ -1113,3 +1113,23 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
 .werf__nr{flex-shrink:0;font-family:var(--font-head);font-weight:700;font-size:14px;color:var(--slate)}
 @media (max-width:900px){.werf__grid{grid-template-columns:repeat(2,1fr);gap:14px}.werf{margin-top:40px}}
 @media (max-width:420px){.werf__item figcaption{font-size:14px}}
+
+/* ===== Pagina /realisaties: projecten met voor/na of stap voor stap ===== */
+.project{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
+.project:first-child{border-top:0;padding-top:0}
+.project--werf{grid-template-columns:1fr;align-items:start}
+.project--werf .project__body{max-width:760px}
+.project__tag{margin:0 0 10px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.project__title{font-size:clamp(26px,3vw,36px);font-weight:700;margin:0 0 14px}
+.project__text{margin:0 0 18px;font-size:17.5px;color:var(--ink-2)}
+.project__facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 18px;padding:0}
+.project__facts li{padding:5px 12px;border-radius:999px;background:var(--soft);color:var(--slate);font-weight:600;font-size:14.5px}
+.project__link{font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(211,55,44,.45);text-underline-offset:4px}
+.project__link:hover{text-decoration-color:var(--red)}
+.project__media .ba__slider{aspect-ratio:4/3}
+.project__photos{margin-top:8px}
+.werf__more{margin:22px 0 0;text-align:center}
+.project-cta{margin-top:clamp(40px,5vw,64px);padding:clamp(28px,4vw,44px);border-radius:var(--r-lg);background:var(--soft);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.project-cta__text{margin:0;max-width:640px;font-size:18px;color:var(--ink-2)}
+.gallery__more{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media (max-width:900px){.project{grid-template-columns:1fr}.project__media{order:2}}
