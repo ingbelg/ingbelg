@@ -9,7 +9,8 @@
    - Asbestbonus (enkel cat. 3/4, enkel i.c.m. dakisolatie): € 8/m²,
      begrensd op 50% van het netto factuurbedrag (geen m²-limiet meer
      sinds cat. 1/2 wegvielen — die hadden wel een cap van 100 m²).
-   - Voorwaarde: woning aangesloten op elektriciteitsnet vóór 1/1/2006,
+   - Voorwaarde: woning aangesloten op elektriciteitsnet vóór 1/1/2006, of eerste ingebruikname
+     vóór 1/1/2006 volgens de FOD Financiën (vlaanderen.be, 'Mijn VerbouwPremie voor dak'),
      nieuwe isolatie moet Rd ≥ 4,5 m²K/W halen.
    Inkomenscategorie-grenzen voor aanvragen in 2027 (officiële tabel vlaanderen.be,
    "Mijn VerbouwPremie voor eigenaar-bewoner", nagekeken 15/12/2026; +€4.620 per persoon ten laste):
@@ -209,6 +210,19 @@
       footnotes += '<p class="calc__placeholder" style="margin-top:16px;font-size:13px">&sup3; Sinds 1 maart 2026 komen enkel inkomenscategorie 3 en 4 nog in aanmerking voor de dakisolatiepremie.</p>';
     }
 
+    /* Geen premie: toch duidelijk maken dat het plaatsbezoek gratis is (feiten: gratis plaatsbezoek, offerte 48 u na het bezoek). */
+    var zonderPremie = (r.totaal === 0 && r.inkomenIngevuld && !r.geenOppervlakte)
+      ? '<p class="calc__placeholder" style="margin-top:12px;font-size:14px"><strong>Ook zonder premie</strong> komen we gratis langs voor een plaatsbezoek. Binnen 48 uur na het bezoek hebt u uw offerte.</p>'
+      : '';
+
+    /* Grenzen 2027 (zie GRENZEN). Tot 31/12/2026 kan iemand nog met de lagere grenzen van 2026 aanvragen:
+       die zin valt op 1/1/2027 vanzelf weg. Simulatorlink elk jaar bijwerken (nu 2027). */
+    var jaarNoot = r.inkomenIngevuld
+      ? '<p class="calc__placeholder" style="margin-top:16px;font-size:13px">' +
+        (new Date() < new Date(2027, 0, 1) ? 'Berekend met de inkomensgrenzen voor aanvragen vanaf 1 januari 2027. Dient u uw aanvraag nog in 2026 in, dan liggen die grenzen iets lager. ' : '') +
+        'Zeker zijn? Gebruik de <a href="https://apps.energiesparen.be/simulator-mijnverbouwpremie-2027" target="_blank" rel="noopener">officiële simulator 2027</a> van de Vlaamse overheid.</p>'
+      : '';
+
     var btwVoordeelRow = r.btw10jaar
       ? '<div class="calc__total"><span>Btw op de werken</span><strong>6 % i.p.v. 21 %</strong></div>'
       : '<p class="calc__placeholder" style="margin-top:12px;font-size:13px">Vink hierboven aan of uw woning ouder dan 10 jaar is voor het btw-voordeel.</p>';
@@ -218,8 +232,10 @@
       '<ul class="calc__breakdown">' + rows + '</ul>' +
       '<div class="calc__total"><span>Geschatte totale premie</span><strong>' + fmt(r.totaal) + '</strong></div>' +
       btwVoordeelRow +
+      zonderPremie +
       '<a class="btn btn--line calc__cta" href="#contact" data-service="Premie-check"><span>Laat dit nakijken tijdens een gratis plaatsbezoek</span></a>' +
-      footnotes;
+      footnotes +
+      jaarNoot;
 
     if (window.ingbelgTrack) window.ingbelgTrack('premie_check_complete', { totaal: Math.round(r.totaal) });
 

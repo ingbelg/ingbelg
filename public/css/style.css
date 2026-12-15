@@ -733,6 +733,7 @@ a.cinfo:hover .cinfo__ico svg{fill:#fff}
 }
 .calc__placeholder{margin:0;color:rgba(255,255,255,.7);font-size:16px;text-align:center}
 .calc__placeholder strong{color:#fff}
+.calc__placeholder a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 .calc__breakdown{display:grid;gap:12px;margin:0;padding:0;list-style:none}
 .calc__breakdown li{
   display:flex;justify-content:space-between;gap:14px;
