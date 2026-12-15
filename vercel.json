@@ -56,6 +56,8 @@
     { "source": "/author/admin", "destination": "/", "permanent": true },
     { "source": "/author/admin/", "destination": "/", "permanent": true },
     { "source": "/sample-page", "destination": "/", "permanent": true },
-    { "source": "/sample-page/", "destination": "/", "permanent": true }
+    { "source": "/sample-page/", "destination": "/", "permanent": true },
+    { "source": "/premies-dakwerken-2026", "destination": "/dakpremie", "permanent": true },
+    { "source": "/premies-dakwerken-2026/", "destination": "/dakpremie", "permanent": true }
   ]
 }

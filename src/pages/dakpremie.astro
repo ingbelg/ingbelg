@@ -6,7 +6,9 @@ import { faqKost, faqBtw, faqGratis } from '../data/landing-shared';
 
 export const prerender = true;
 
-/* Alle cijfers komen van de officiële pagina's van de Vlaamse overheid (geraadpleegd 3 oktober 2026):
+/* Adres: /dakpremie sinds 16/12/2026 (zonder jaartal, zodat de pagina elk jaar dezelfde blijft); /premies-dakwerken-2026 → 301 in vercel.json.
+   Elk jaar in december: cijfers, title, h1, crumb en eyebrow naar het nieuwe jaar; adres blijft.
+   Alle cijfers komen van de officiële pagina's van de Vlaamse overheid (geraadpleegd 3 oktober 2026):
    - "Mijn VerbouwPremie voor dak": percentages, maxima, factuurgrenzen, Rd-waarde, elektriciteitsnet vóór 1/1/2006, asbestbonus, wegvallen cat. 1 en 2 per 1/3/2026
    - "Mijn VerbouwPremie voor eigenaar-bewoner": inkomensgrenzen vanaf 1/1/2026
    Opnieuw nagekeken op 16 november 2026 (zelfde pagina's): bedragen, maxima, factuurgrenzen, Rd-waarde, datum 2006 en documenten ongewijzigd.
@@ -18,18 +20,18 @@ export const prerender = true;
    werken aangevraagd (eindfactuur), dus voor wie nu plant gelden de grenzen van 2027: die staan in de tabel en in de calculator.
    Bij een nieuwe regelgeving of indexering: pas deze pagina én public/js/calculator.js samen aan. */
 const page: LandingData = {
-  slug: 'premies-dakwerken-2026',
+  slug: 'dakpremie',
   kind: 'guide',
   published: '2026-10-03',
   updated: '2026-12-16',
-  title: 'Dakpremie 2026 aanvragen: tot € 5.750, enkel categorie 3 en 4',
-  description: 'Isolatiepremie dak 2026: 50 % of 35 % van isolatie en dakwerken samen. Categorie 1 en 2 krijgen sinds 1 maart niets meer. Bereken wat u terugkrijgt.',
+  title: 'Dakpremie 2027: tot € 5.750 terug, enkel categorie 3 en 4',
+  description: 'Dakpremie 2027: 50 % of 35 % terug voor isolatie en dakwerken samen, tot € 5.750. Nieuwe inkomensgrenzen vanaf 1 januari. Bereken wat u terugkrijgt.',
   dienst: 'Weet ik nog niet',
   serviceType: 'Premies dakwerken',
-  eyebrow: 'Dakpremie · Mijn VerbouwPremie · 2026',
+  eyebrow: 'Dakpremie · Mijn VerbouwPremie · 2027',
   parent: { name: 'Handig om te weten', href: '/handig-om-te-weten' },
-  crumb: 'Dakpremie 2026',
-  h1Main: 'Dakpremie 2026',
+  crumb: 'Dakpremie 2027',
+  h1Main: 'Dakpremie 2027',
   h1Sub: 'Wat krijgt u terug voor dakisolatie? Zo werkt Mijn VerbouwPremie.',
   lead: 'Sinds 1 maart 2026 krijgen enkel nog de inkomenscategorieën 3 en 4 een dakpremie. Die premie geldt voor de isolatie én voor de andere dakwerken die u tegelijk laat doen, zoals dakpannen, onderdak en goten. Hieronder staat wat u kan krijgen, welke werken meetellen, waaraan uw woning moet voldoen en hoe u het aanvraagt. Wilt u het meteen weten? Gebruik onze premie-check.',
   hero: { src: '/assets/services/hellende-daken-nieuw.webp', srcset: '/assets/services/hellende-daken-nieuw-640.webp 640w, /assets/services/hellende-daken-nieuw-1024.webp 1024w, /assets/services/hellende-daken-nieuw.webp 1600w', alt: 'Hellend dak met nieuwe antracietkleurige dakpannen' },
@@ -42,9 +44,9 @@ const page: LandingData = {
   ],
   guide: [
     {
-      h: 'Hoeveel dakpremie krijgt u in 2026 en 2027?',
+      h: 'Hoeveel dakpremie krijgt u in 2027?',
       paras: [
-        'De Vlaamse overheid betaalt een deel van uw factuur terug als u uw dak laat isoleren. Hoeveel, hangt af van uw inkomenscategorie. Het percentage geldt voor de isolatie en de andere dakwerken samen. Het factuurbedrag (zonder btw) telt mee tussen € 1.000 en € 11.500. Daarom ligt het maximum precies op 50 % of 35 % van € 11.500. Voor aanvragen in 2027 blijven die percentages en maxima gelijk.',
+        'De Vlaamse overheid betaalt een deel van uw factuur terug als u uw dak laat isoleren. Hoeveel, hangt af van uw inkomenscategorie. Het percentage geldt voor de isolatie en de andere dakwerken samen. Het factuurbedrag (zonder btw) telt mee tussen € 1.000 en € 11.500. Daarom ligt het maximum precies op 50 % of 35 % van € 11.500. Die percentages en maxima zijn in 2027 dezelfde als in 2026.',
       ],
       table: {
         head: ['Inkomenscategorie', 'Premie voor isolatie en dakwerken samen', 'Maximum'],
@@ -163,7 +165,7 @@ const page: LandingData = {
       a: 'Na de werken, via het Mijn VerbouwLoket (loket.mijnverbouwpremie.be). U voegt de eindfactuur en het attest van de aannemer voor de plaatsing van de isolatie toe, en bij asbestverwijdering ook het attest asbestverwijdering. De facturen mogen op de dag van de aanvraag maximaal 2 jaar oud zijn.',
     },
     {
-      q: 'Hoeveel dakpremie krijg ik in 2026 en 2027?',
+      q: 'Hoeveel dakpremie krijg ik in 2027?',
       a: 'Inkomenscategorie 4 krijgt 50 % van de factuur (excl. btw) terug, tot maximaal € 5.750. Categorie 3 krijgt 35 %, tot maximaal € 4.025. Dat percentage geldt voor de isolatie en de andere dakwerken samen. Sinds 1 maart 2026 krijgen categorie 1 en 2 geen dakpremie meer. In 2027 blijven deze bedragen gelijk; enkel de inkomensgrenzen gaan iets omhoog.',
     },
     {

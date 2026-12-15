@@ -38,7 +38,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     '## Uitleg over regels en premies',
     '',
-    `- [Dakpremie 2026 (Mijn VerbouwPremie)](${base}/premies-dakwerken-2026)`,
+    `- [Dakpremie 2027 (Mijn VerbouwPremie)](${base}/dakpremie)`,
     `- [Btw op dakwerken: 6 % of 21 %](${base}/btw-dakwerken)`,
     `- [Asbestdak: de regels in Vlaanderen](${base}/asbestdak-regels)`,
     `- [Renovatieverplichting bij EPC E of F](${base}/renovatieverplichting-epc)`,

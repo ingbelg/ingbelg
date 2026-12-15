@@ -6,7 +6,7 @@ import { faqGratis, faqBtw, faqPremie, faqRegen, faqGarantie, steps } from '../d
 
 export const prerender = true;
 
-/* Enkel feiten die al op de site staan (hellend-dak, plat-dak-epdm, premies-dakwerken-2026):
+/* Enkel feiten die al op de site staan (hellend-dak, plat-dak-epdm, dakpremie):
    PIR 12–16 cm bij een nieuw hellend dak, altijd een nieuwe PIR-laag onder EPDM, Rd ≥ 4,5 voor de premie.
    Niet beweerd (nog niet bevestigd door de klant): isoleren langs binnen, zoldervloer, sarking als apart product. */
 const page: LandingData = {
@@ -25,7 +25,7 @@ const page: LandingData = {
     { h: 'De zolder is ijskoud in de winter.', p: 'Vaak ontbreken isolatie en onderdak. Met 12 tot 16 cm PIR blijft de warmte binnen.', link: { href: '/hellend-dak', label: 'Meer over een nieuw hellend dak' } },
     { h: 'Uw aanbouw of garage is koud.', p: 'Zonder isolatie verliest u warmte langs het platte dak. Een nieuwe isolatielaag onder het EPDM lost dat op.', link: { href: '/plat-dak-epdm', label: 'Meer over een plat dak' } },
     { h: 'U kocht een woning met EPC E of F.', p: 'Dan moet u binnen zes jaar naar label D. Een geïsoleerd dak is daarvoor een logische eerste stap.', link: { href: '/renovatieverplichting-epc', label: 'De renovatieverplichting uitgelegd' } },
-    { h: 'U wilt de premie niet mislopen.', p: 'De nieuwe isolatie moet een Rd-waarde van minstens 4,5 m²K/W halen. Met PIR is dat minstens 12 cm.', link: { href: '/premies-dakwerken-2026', label: 'Wat krijgt u terug?' } },
+    { h: 'U wilt de premie niet mislopen.', p: 'De nieuwe isolatie moet een Rd-waarde van minstens 4,5 m²K/W halen. Met PIR is dat minstens 12 cm.', link: { href: '/dakpremie', label: 'Wat krijgt u terug?' } },
     { h: 'Er ligt nog asbest op het dak.', p: 'Laat u het asbest verwijderen terwijl we isoleren? Dan komt er voor categorie 3 en 4 een asbestbonus bij de premie.', link: { href: '/asbestdak-vervangen', label: 'Meer over asbestdaken' } },
   ],
   doTitle: 'Isoleren en vernieuwen, <em>in één werf</em>',
@@ -43,7 +43,7 @@ const page: LandingData = {
     { src: '/assets/work/work-08.webp', alt: 'Luchtfoto van een bungalow met een nieuw donker dak en een plat dak ernaast', w: 1600, h: 1200 },
   ],
   steps: steps('Na uw akkoord krijgt u een vaste startdatum. Hoe lang de werken duren, hangt af van uw dak; u krijgt de planning vooraf op papier.'),
-  related: { text: 'Wilt u weten wat u terugkrijgt voor dakisolatie, en hoe u de premie aanvraagt?', href: '/premies-dakwerken-2026', label: 'De dakpremie 2026 uitgelegd →' },
+  related: { text: 'Wilt u weten wat u terugkrijgt voor dakisolatie, en hoe u de premie aanvraagt?', href: '/dakpremie', label: 'De dakpremie 2027 uitgelegd →' },
   note: {
     title: 'Premie en <em>6 % btw</em>',
     text: 'Haalt de nieuwe isolatie een Rd-waarde van minstens 4,5 m²K/W en valt u in inkomenscategorie 3 of 4? Dan kunt u de Mijn VerbouwPremie krijgen: maximaal 50 % van de factuur (tot € 5.750) of 35 % (tot € 4.025). Is uw woning ouder dan 10 jaar en gebruikt u ze vooral als privéwoning? Dan betaalt u 6 % btw in plaats van 21 %. Met onze premie-check ziet u vooraf wat u terugkrijgt.',
