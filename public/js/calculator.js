@@ -11,10 +11,13 @@
      sinds cat. 1/2 wegvielen — die hadden wel een cap van 100 m²).
    - Voorwaarde: woning aangesloten op elektriciteitsnet vóór 1/1/2006,
      nieuwe isolatie moet Rd ≥ 4,5 m²K/W halen.
-   Inkomenscategorie-grenzen (bron: frankenergie.be-overzicht van de
-   officiële Vlaamse tabel, per huishoudtype, +€4.420 per persoon ten laste):
-     alleenstaand:  cat4 ≤ 24.750 | cat3 ≤ 43.240 | cat2 ≤ 55.020 | cat1 hoger
-     koppel:        cat4 ≤ 37.110 | cat3 ≤ 60.520 | cat2 ≤ 78.610 | cat1 hoger
+   Inkomenscategorie-grenzen voor aanvragen in 2027 (officiële tabel vlaanderen.be,
+   "Mijn VerbouwPremie voor eigenaar-bewoner", nagekeken 15/12/2026; +€4.620 per persoon ten laste):
+     alleenstaand:  cat4 ≤ 25.870 | cat3 ≤ 45.200 | cat2 ≤ 57.510 | cat1 hoger
+     koppel:        cat4 ≤ 38.790 | cat3 ≤ 63.260 | cat2 ≤ 82.170 | cat1 hoger
+   De premie wordt pas na de werken aangevraagd (eindfactuur), dus wie nu rekent, vraagt aan in 2027.
+   Grenzen 2026 (ter info): alleenstaand 24.750 / 43.240 / 55.020, koppel 37.110 / 60.520 / 78.610, +€4.420.
+   Percentages en maxima zijn in 2027 ongewijzigd.
    Vuistregels voor illustratieve doeleinden — geen officiële simulatie.
    Bewust NIET getoond aan de klant: totale kostprijs en netto kostprijs (2026-09-19). De prijs
    per m² dekt enkel de kern van de werken en zou als anker dienen voor de echte offerte.
@@ -56,10 +59,10 @@
 
   /* ---------- Inkomensgrenzen per categorie, per huishoudtype ---------- */
   var GRENZEN = {
-    alleenstaand: { cat4: 24750, cat3: 43240, cat2: 55020 },
-    koppel: { cat4: 37110, cat3: 60520, cat2: 78610 }
+    alleenstaand: { cat4: 25870, cat3: 45200, cat2: 57510 },
+    koppel: { cat4: 38790, cat3: 63260, cat2: 82170 }
   };
-  var TOESLAG_PER_PERSOON = 4420;
+  var TOESLAG_PER_PERSOON = 4620;
 
   /* ---------- Mijn VerbouwPremie — dakisolatie, per inkomenscategorie ---------- */
   var PREMIE = {
@@ -89,9 +92,9 @@
 
   var bepaalCategorie = function (gezin, personen, inkomen) {
     var n = Math.max(0, parseFloat(personen) || 0);
-    /* Officiële tabel (vlaanderen.be, "Mijn VerbouwPremie voor eigenaar-bewoner", vanaf 1/1/2026):
+    /* Officiële tabel (vlaanderen.be, "Mijn VerbouwPremie voor eigenaar-bewoner", aanvragen in 2027):
        "alleenstaand + 1 persoon ten laste" heeft dezelfde grenzen als de kolom "koppel";
-       pas vanaf de 2e persoon ten laste komt er €4.420 per persoon bij. Voor een koppel telt elke persoon ten laste. */
+       pas vanaf de 2e persoon ten laste komt er €4.620 per persoon bij. Voor een koppel telt elke persoon ten laste. */
     var basis = GRENZEN[gezin] || GRENZEN.koppel;
     var extra = n;
     if (gezin === 'alleenstaand' && n >= 1) { basis = GRENZEN.koppel; extra = n - 1; }

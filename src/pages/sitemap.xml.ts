@@ -17,7 +17,7 @@ const PAGES: [string, string][] = [
   ['/gevelbekleding', '2026-10-03'],
   ['/dakkapel-timmerwerken', '2026-10-03'],
   ['/dakherstelling', '2026-11-07'],
-  ['/premies-dakwerken-2026', '2026-11-16'],
+  ['/premies-dakwerken-2026', '2026-12-15'],
   ['/asbestdak-regels', '2026-11-16'],
   ['/renovatieverplichting-epc', '2026-11-16'],
   ['/btw-dakwerken', '2026-10-17'],
