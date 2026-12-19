@@ -280,6 +280,14 @@
       return out.slice(0, 200);
     };
 
+    /* Klikcode van Google Ads (gclid/gbraid/wbraid) uit de adresbalk, zodat een aanvraag later aan de juiste
+       advertentieklik gekoppeld kan worden (offline conversie). Enkel gelezen bij het versturen. */
+    var clickCode = function () {
+      var q = new URLSearchParams(window.location.search);
+      var key = ['gclid', 'gbraid', 'wbraid'].filter(function (k) { return q.get(k); })[0];
+      return key ? key + ' ' + q.get(key).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 150) : '';
+    };
+
     var d = new FormData(form);
     var payload = {
       naam: d.get('naam'),
@@ -292,7 +300,8 @@
       website: d.get('website') || '',
       source_block: d.get('source_block') || '',
       premie_summary: d.get('premie_summary') || '',
-      herkomst: trafficSource()
+      herkomst: trafficSource(),
+      klikcode: clickCode()
     };
 
     var fallbackToMailto = function () {

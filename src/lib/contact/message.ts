@@ -21,6 +21,9 @@ export function buildLeadMessage(data: LeadData): LeadMessage {
   // Herkomst (UTM / advertentieklik) komt van de browser: één regel, kort gehouden.
   const herkomst = String(data.herkomst || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 200);
   const channel = channelLabel(herkomst);
+  // Google Ads-klikcode (gclid/gbraid/wbraid): nodig om de aanvraag later als offline conversie op te laden.
+  const klikMatch = String(data.klikcode || '').trim().match(/^(gclid|gbraid|wbraid) ([A-Za-z0-9_-]{10,150})$/);
+  const klikcode = klikMatch ? `${klikMatch[1]} ${klikMatch[2]}` : '';
   const subject = `Offerteaanvraag — ${data.dienst}${channel ? ` (via ${channel})` : ''}`;
   // De site belooft een terugbelafspraak binnen X werkdag: zet de deadline zichtbaar bovenaan (mail én Odoo-lead).
   const deadline = callbackDeadline();
@@ -35,6 +38,7 @@ export function buildLeadMessage(data: LeadData): LeadMessage {
     `Timing: ${data.timing || '-'}`,
     `Bron: ${data.source_block || '-'}`,
     herkomst ? `Herkomst: ${herkomst}` : null,
+    klikcode ? `Google Ads-klikcode: ${klikcode}` : null,
     data.premie_summary ? `Premie-check: ${data.premie_summary}` : null,
     '',
     'Project:',
