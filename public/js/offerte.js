@@ -1,8 +1,9 @@
 /* INGBELG — Offertevenster (markup: src/components/site/OfferteModal.astro, <template id="offerteTpl">).
-   Opent op elke knop met data-offerte ("" = keuzemenu, "premie", "quiz", "bel"); zonder JS gaan die
+   Opent op elke knop met data-offerte ("" = keuzemenu, "premie", "quiz", "bel", "prijs"); zonder JS gaan die
    knoppen gewoon naar #contact. Aanvragen gaan via window.ingbelgLead.send (main.js) → /api/contact.
    Metingen (enkel met toestemming, via ingbelgTrack): offerte_open, offerte_keuze, offerte_contactstap,
-   lead_form_submit (formulier: venster-vragenlijst / venster-terugbellen), premie_check_complete. */
+   lead_form_submit (formulier: venster-vragenlijst / venster-terugbellen / venster-prijs), prijs_getoond,
+   premie_check_complete. "Wat kost mijn dak?" (richtprijzen.json) toont de prijs pas na de contactgegevens. */
 (function () {
   'use strict';
 
@@ -27,6 +28,8 @@
   };
   var ROOF = { herstel: 1, hellend: 1, plat: 1, isolatie: 1, asbest: 1, anders: 1 };
   var LABELS = { daktype: 'Type dak', grootte: 'Oppervlakte', asbest: 'Asbest', dringend: 'Dringend', timing: 'Start' };
+  var PREMIE = { cat4: { pct: 0.5, cap: 5750 }, cat3: { pct: 0.35, cap: 4025 } }; /* zelfde regels als calculator.js */
+  var prijzen = null;
 
   var dlg = null, body = null, backBtn = null;
   var view = 'menu', history_ = [];
@@ -41,6 +44,9 @@
     body = $('.ovl__body', dlg);
     backBtn = $('[data-ovl-back]', dlg);
 
+    var pj = $('script[data-prijzen]', dlg);
+    if (pj) { try { prijzen = JSON.parse(pj.textContent); } catch (err) { prijzen = null; } }
+
     $$('[data-ovl-close]', dlg).forEach(function (b) { b.addEventListener('click', function () { close(); }); });
     backBtn.addEventListener('click', back);
     dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
@@ -52,6 +58,7 @@
         var to = b.getAttribute('data-go');
         track('offerte_keuze', { keuze: to });
         if (to === 'quiz') startQuiz();
+        if (to === 'prijs') { startPrijs(); to = 'quiz'; }
         show(to, true);
       });
     });
@@ -79,7 +86,7 @@
     var range = $('[data-oq-range]', dlg), out = $('[data-oq-m2]', dlg);
     var m2Label = function () { return '± ' + range.value + (range.value === range.max ? '+' : '') + ' m²'; };
     range.addEventListener('input', function () { out.textContent = m2Label(); });
-    $('[data-oq-m2-next]', dlg).addEventListener('click', function () { pick('grootte', m2Label()); });
+    $('[data-oq-m2-next]', dlg).addEventListener('click', function () { answers.m2num = +range.value; pick('grootte', m2Label()); });
 
     $$('form[data-oform]', dlg).forEach(function (f) { f.addEventListener('submit', submit); });
   };
@@ -117,17 +124,95 @@
     if (tile) tile.classList.add('is-picked');
   };
 
+  /* ---------- Wat kost mijn dak? ---------- */
+  var prijsFlow = function () {
+    var t = prijzen && prijzen.types[answers.pt];
+    var f = ['pdak'];
+    if (t && t.bedekking.length > 1) f.push('pbedekking-' + answers.pt);
+    f.push('grootte');
+    var b = bedekking();
+    if (!t || !b || (b.metIsolatie && b.zonderIsolatie)) f.push('pisolatie');
+    f.push('asbest', 'contact');
+    return f;
+  };
+  var bedekking = function () {
+    var t = prijzen && prijzen.types[answers.pt];
+    if (!t) return null;
+    for (var i = 0; i < t.bedekking.length; i++) if (t.bedekking[i].id === answers.pb) return t.bedekking[i];
+    return t.bedekking[0];
+  };
+  var startPrijs = function () {
+    answers = { kind: 'prijs' }; step = 0;
+    $$('[data-pick]', dlg).forEach(function (b) { b.classList.remove('is-picked'); });
+    flow = prijsFlow();
+  };
+
+  var euro = function (n) { return '€ ' + (Math.round(n / 100) * 100).toLocaleString('nl-BE'); };
+  var span = function (a) { return euro(a[0]) + ' – ' + euro(a[1]); };
+  var berekenPrijs = function () {
+    var t = prijzen.types[answers.pt], b = bedekking();
+    var iso = !!b.metIsolatie && (answers.piso !== 'nee' || !b.zonderIsolatie);
+    var per = iso ? b.metIsolatie : b.zonderIsolatie;
+    var geschat = !answers.m2num;
+    var m2 = answers.m2num || t.gemiddeldM2;
+    var btw = 1 + prijzen.btw;
+    var dak = [m2 * per[0], m2 * per[1]];
+    var asbest = /^Ja/.test(answers.asbest || '') ? [m2 * prijzen.asbestM2[0], m2 * prijzen.asbestM2[1]] : null;
+    var excl = [dak[0] + (asbest ? asbest[0] : 0), dak[1] + (asbest ? asbest[1] : 0)];
+    /* Dakpremie enkel met isolatie; op het laagste bedrag gerekend (voorzichtig). */
+    var premie = null;
+    if (iso && dak[0] >= 1000) {
+      premie = {};
+      ['cat4', 'cat3'].forEach(function (c) {
+        var p = Math.min(dak[0] * PREMIE[c].pct, PREMIE[c].cap);
+        if (asbest) p += Math.min(m2 * 8, excl[0] * 0.5);
+        premie[c] = p;
+      });
+    }
+    return {
+      t: t, b: b, iso: iso, m2: m2, geschat: geschat,
+      dak: [dak[0] * btw, dak[1] * btw], asbest: asbest && [asbest[0] * btw, asbest[1] * btw],
+      totaal: [excl[0] * btw, excl[1] * btw], premie: premie,
+      asbestOnbekend: answers.asbest === 'Weet ik niet'
+    };
+  };
+  var esc = function (v) { return String(v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var toonPrijs = function (r, naam, tel) {
+    var wat = r.t.label + (r.t.bedekking.length > 1 ? ' (' + r.b.label.toLowerCase() + ')' : '') + ', ' + (r.geschat ? '± ' : '') + r.m2 + ' m²';
+    $('[data-prijs-title]', dlg).textContent = wat;
+    $('[data-prijs-bedrag]', dlg).textContent = span(r.totaal);
+    $('[data-prijs-btw]', dlg).textContent = 'incl. ' + Math.round(prijzen.btw * 100) + ' % btw (woning ouder dan 10 jaar)' + (r.geschat ? ' · gerekend met een gemiddeld dak van ' + r.m2 + ' m²' : '');
+    var rows = '<li><span>' + (r.iso ? 'Dak vernieuwen en isoleren (' + esc(prijzen.isolatie) + ')' : 'Dak vernieuwen, zonder isolatie') + '</span><strong>' + span(r.dak) + '</strong></li>';
+    if (r.asbest) rows += '<li><span>Asbest veilig verwijderen en afvoeren</span><strong>' + span(r.asbest) + '</strong></li>';
+    if (r.asbestOnbekend) rows += '<li><span>Asbest: niet meegerekend, we kijken het na bij het plaatsbezoek</span><strong>–</strong></li>';
+    $('[data-prijs-rows]', dlg).innerHTML = rows;
+    var pr = $('[data-prijs-premie]', dlg);
+    pr.hidden = !r.premie;
+    if (r.premie) {
+      pr.innerHTML = '<strong>Dakpremie:</strong> bij een lager of middeninkomen krijgt u tot ' + euro(r.premie.cat4) +
+        ' (categorie 4) of ' + euro(r.premie.cat3) + ' (categorie 3) terug' + (r.asbest ? ', asbestbonus inbegrepen' : '') + '. Dat trekt u nog af van de prijs hierboven.';
+    }
+    $('[data-prijs-next]', dlg).textContent = 'Bedankt, ' + naam + '. We bellen u binnen 1 werkdag op ' + tel + ' om een gratis plaatsbezoek af te spreken.';
+    track('prijs_getoond', { daktype: answers.pt, isolatie: r.iso ? 'ja' : 'nee', m2: r.m2 });
+  };
+
   var renderStep = function () {
     var name = flow[step];
     $$('.oq__step', dlg).forEach(function (s) { s.hidden = s.getAttribute('data-step') !== name; });
     var total = answers.kind ? flow.length : 0;
     $('[data-oq-count]', dlg).textContent = total ? 'Stap ' + (step + 1) + ' van ' + total : 'Stap 1';
     $('[data-oq-bar]', dlg).style.width = (total ? Math.round(((step + 1) / total) * 100) : 12) + '%';
+    var isPrijs = answers.kind === 'prijs';
     if (name === 'grootte') {
       $('[data-oq-grootte-title]', dlg).textContent = answers.kind === 'gevel' ? 'Hoe groot is de gevel ongeveer?' : 'Hoe groot is het dak ongeveer?';
+      var t = isPrijs && prijzen && prijzen.types[answers.pt];
+      $('[data-oq-m2-weetniet]', dlg).textContent = t ? 'Weet ik niet (± ' + t.gemiddeldM2 + ' m²)' : 'Weet ik niet';
     }
     if (name === 'contact') {
       $('[data-oq-urgent]', dlg).hidden = answers.dringend !== 'Er komt nu water binnen';
+      $('[data-oq-contact-title]', dlg).textContent = isPrijs ? 'Uw richtprijs is klaar' : 'Waar mogen we u bellen?';
+      $('[data-oq-prijs-sub]', dlg) && ($('[data-oq-prijs-sub]', dlg).hidden = !isPrijs);
+      $('[data-oq-submit-label]', dlg).textContent = isPrijs ? 'Toon mijn richtprijs' : 'Plaatsbezoek aanvragen';
       track('offerte_contactstap', { dienst: answers.dienst || '' });
     }
     backBtn.hidden = false;
@@ -144,7 +229,16 @@
       if (answers.kind === 'hellend') answers.daktype = 'Hellend dak';
       if (answers.kind === 'plat') answers.daktype = 'Plat dak';
       if (answers.kind === 'asbest') answers.asbest = 'Ja (asbestdak)';
+    } else if (key === 'pdak') {
+      answers.pt = value; answers.pb = ''; answers.daktype = prijzen ? prijzen.types[value].label : value;
+      flow = prijsFlow();
+    } else if (key === 'pbedekking') {
+      answers.pb = value; answers.bedekking = $('span', btn).textContent;
+      flow = prijsFlow();
+    } else if (key === 'pisolatie') {
+      answers.piso = value;
     } else {
+      if (key === 'grootte' && value === 'Weet ik niet') delete answers.m2num;
       answers[key] = value;
     }
     if (btn) {
@@ -186,8 +280,25 @@
     }
     var d = new FormData(form);
     var where = window.location.pathname;
-    var payload;
-    if (kind === 'quiz') {
+    var payload, prijs = null;
+    if (kind === 'quiz' && answers.kind === 'prijs' && prijzen) {
+      prijs = berekenPrijs();
+      var pl = ['Prijsberekening "Wat kost mijn dak?" (offertevenster):',
+        '- Type dak: ' + prijs.t.label + (prijs.t.bedekking.length > 1 ? ', ' + prijs.b.label : ''),
+        '- Oppervlakte: ' + (prijs.geschat ? 'weet het niet (gerekend met ' + prijs.m2 + ' m²)' : prijs.m2 + ' m²'),
+        '- Isolatie: ' + (prijs.iso ? 'ja (' + prijzen.isolatie + ')' : 'nee'),
+        '- Asbest: ' + (answers.asbest || '-'),
+        '- Getoonde richtprijs: ' + span(prijs.totaal) + ' incl. ' + Math.round(prijzen.btw * 100) + ' % btw' +
+          (prijs.asbest ? ' (waarvan asbest ' + span(prijs.asbest) + ')' : '')];
+      var extraP = String(d.get('bericht') || '').trim();
+      payload = {
+        naam: d.get('naam'), telefoon: d.get('telefoon'), email: d.get('email') || '',
+        gemeente: d.get('gemeente') || '', dienst: prijs.t.dienst, timing: '',
+        bericht: pl.join('\n') + (extraP ? '\n\nOpmerking: ' + extraP : ''),
+        website: d.get('website') || '', source_block: 'Offertevenster: prijsberekening (' + where + ')',
+        premie_summary: premieSummary
+      };
+    } else if (kind === 'quiz') {
       var lines = ['Vragenlijst (offertevenster):', '- Werk: ' + (answers.label || answers.dienst || '-')];
       ['daktype', 'grootte', 'asbest', 'dringend', 'timing'].forEach(function (k) {
         if (answers[k]) lines.push('- ' + LABELS[k] + ': ' + answers[k]);
@@ -217,10 +328,16 @@
     msg.textContent = 'Verzenden…';
     var send = window.ingbelgLead && window.ingbelgLead.send;
     if (!send) { msg.className = 'cform__msg err'; msg.textContent = 'Er ging iets mis. Bel ons op +32 488 87 60 61.'; btn.disabled = false; return; }
-    send(payload, { form: kind === 'quiz' ? 'venster-vragenlijst' : 'venster-terugbellen' }).then(function (how) {
+    send(payload, { form: prijs ? 'venster-prijs' : kind === 'quiz' ? 'venster-vragenlijst' : 'venster-terugbellen' }).then(function (how) {
       btn.disabled = false;
       msg.textContent = '';
       form.reset();
+      if (prijs) {
+        toonPrijs(prijs, String(payload.naam).trim().split(/\s+/)[0], payload.telefoon);
+        history_ = [];
+        show('prijsresultaat');
+        return;
+      }
       $('[data-done-title]', dlg).textContent = 'Bedankt, ' + String(payload.naam).trim().split(/\s+/)[0] + '!';
       $('[data-done-text]', dlg).textContent = (how === 'mailto' ? 'Uw e-mailprogramma opent met de aanvraag. ' : '') +
         'We bellen u binnen 1 werkdag terug op ' + payload.telefoon + (kind === 'quiz' ? ' om een plaatsbezoek af te spreken.' : '.');
@@ -236,8 +353,10 @@
     opts = opts || {};
     history_ = [];
     var first = start || 'menu';
+    if (first === 'prijs' && !$('[data-step="pdak"]', dlg)) first = 'menu'; /* prijzen nog niet actief */
     if (first !== 'menu') history_.push({ view: 'menu', step: 0 });
     if (first === 'quiz' || first === 'menu') startQuiz(opts.service);
+    if (first === 'prijs') { startPrijs(); first = 'quiz'; }
     show(first);
     if (!dlg.open) {
       dlg.showModal();

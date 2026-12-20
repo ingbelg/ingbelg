@@ -1297,3 +1297,19 @@ html.ovl-open{overflow:hidden}
   .ochoice,.otile{transition:none}
   .ochoice:hover,.otile:hover{transform:none}
 }
+
+/* Offertevenster — "Wat kost mijn dak?" (richtprijs na de contactgegevens) */
+.ovl__grid2>:nth-child(3):last-child{grid-column:1/-1}
+.oprijs .ovl__title{margin-bottom:14px}
+.oprijs__bedrag{margin:0;font-family:var(--font-head);font-size:clamp(34px,6vw,48px);font-weight:700;line-height:1.05;color:var(--ink);letter-spacing:-.01em}
+.oprijs__btw{margin:6px 0 18px;font-size:14.5px;color:var(--slate)}
+.oprijs__rows{list-style:none;margin:0 0 16px;padding:0;border-top:1px solid var(--line)}
+.oprijs__rows li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15.5px}
+.oprijs__rows strong{flex:none;font-family:var(--font-head);font-size:16.5px;white-space:nowrap}
+.oprijs .ourgent--soft{margin:0 0 4px}
+.oprijs__next{margin:18px 0 0;font-weight:700;color:var(--ink)}
+.oprijs__close{text-align:center}
+.oprijs__close .btn{min-width:180px}
+@media (max-width:640px){
+  .oprijs__rows li{flex-direction:column;gap:2px}
+}

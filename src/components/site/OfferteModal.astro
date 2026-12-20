@@ -4,12 +4,16 @@
    Staat in een <template>: niets ervan wordt getoond, gelezen of geladen (ook de foto's niet)
    tot iemand het venster opent. Zonder JavaScript gaan de knoppen gewoon naar #contact.
    Aanvragen gaan via window.ingbelgLead.send (main.js) naar /api/contact, net als het formulier.
-   Geen prijzen van werken tonen (afspraak klant); enkel premie, btw en de belofte (1 werkdag / 48 u). */
+   Prijzen van werken: enkel in "Wat kost mijn dak?" (richtprijzen.json), pas na de contactgegevens en
+   alleen als 'actief' (door Magomed bevestigde bedragen); in npm run dev altijd zichtbaar om te testen. */
 import facts from '../../data/site-facts.json';
+import prijzen from '../../data/richtprijzen.json';
 import { FORM_SERVICES } from '../../data/navigation';
 import Icon from './Icon.astro';
 import PremieCalc from './PremieCalc.astro';
 
+const prijsActief = prijzen.actief || import.meta.env.DEV;
+const prijsTypes = Object.entries(prijzen.types);
 const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}`;
 const hours = facts.openingHours.map((s) => `${s.label} ${s.opens}–${s.closes}`).join(' · ');
 
@@ -64,6 +68,13 @@ const VRAGEN = {
 
           <p class="ovl__lbl">Eerst uitzoeken</p>
           <div class="ovl__grid2">
+            {prijsActief && (
+              <button type="button" class="ochoice" data-go="prijs">
+                <span class="ochoice__ico"><Icon name="calc" /></span>
+                <span class="ochoice__txt"><strong>Wat kost mijn dak?</strong><em>Richtprijs in 1 minuut, met 6 % btw</em></span>
+                <Icon name="chevron" />
+              </button>
+            )}
             <button type="button" class="ochoice" data-go="premie">
               <span class="ochoice__ico"><Icon name="euro" /></span>
               <span class="ochoice__txt"><strong>Welke premie krijg ik?</strong><em>Dakpremie 2027 en 6 % btw, in 1 minuut</em></span>
@@ -126,6 +137,45 @@ const VRAGEN = {
             </div>
           ))}
 
+          {prijsActief && (
+            <Fragment>
+              <div class="oq__step" data-step="pdak" hidden>
+                <h2 class="ovl__title">Wat voor dak heeft u?</h2>
+                <div class="oopts">
+                  {prijsTypes.map(([id, t]) => (
+                    <button type="button" class="oopt" data-pick="pdak" data-value={id}>
+                      {t.img ? <img src={`/assets/offerte/${t.img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async"> : <span class="oopt__dot"></span>}
+                      <span>{t.label}</span>
+                      <Icon name="chevron" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {prijsTypes.filter(([, t]) => t.bedekking.length > 1).map(([id, t]) => (
+                <div class="oq__step" data-step={`pbedekking-${id}`} hidden>
+                  <h2 class="ovl__title">Welke dakbedekking wilt u?</h2>
+                  <div class="oopts">
+                    {t.bedekking.map((b) => (
+                      <button type="button" class="oopt" data-pick="pbedekking" data-value={b.id}>
+                        {b.img ? <img src={`/assets/offerte/${b.img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async"> : <span class="oopt__dot"></span>}
+                        <span>{b.label}</span>
+                        <Icon name="chevron" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <div class="oq__step" data-step="pisolatie" hidden>
+                <h2 class="ovl__title">Isoleren we meteen mee?</h2>
+                <p class="ovl__sub">Met isolatie ({prijzen.isolatie}) kunt u een dakpremie krijgen, en uw zolder blijft warm.</p>
+                <div class="oopts">
+                  <button type="button" class="oopt" data-pick="pisolatie" data-value="ja"><span class="oopt__dot"></span><span>Ja, met isolatie</span><Icon name="chevron" /></button>
+                  <button type="button" class="oopt" data-pick="pisolatie" data-value="nee"><span class="oopt__dot"></span><span>Nee, enkel het dak vernieuwen</span><Icon name="chevron" /></button>
+                </div>
+              </div>
+            </Fragment>
+          )}
+
           <div class="oq__step" data-step="grootte" hidden>
             <h2 class="ovl__title" data-oq-grootte-title>Hoe groot is het dak ongeveer?</h2>
             <p class="ovl__sub">Een ruwe schatting volstaat: we meten alles op tijdens het plaatsbezoek.</p>
@@ -133,13 +183,14 @@ const VRAGEN = {
             <input class="oq__range" type="range" min="10" max="300" step="5" value="100" aria-label="Oppervlakte in vierkante meter" data-oq-range>
             <div class="oq__scale" aria-hidden="true"><span>10 m²</span><span>300+ m²</span></div>
             <div class="oq__actions">
-              <button type="button" class="btn btn--line" data-pick="grootte" data-value="Weet ik niet"><span>Weet ik niet</span></button>
+              <button type="button" class="btn btn--line" data-pick="grootte" data-value="Weet ik niet"><span data-oq-m2-weetniet>Weet ik niet</span></button>
               <button type="button" class="btn btn--primary" data-oq-m2-next><span>Volgende</span><Icon name="arrow" /></button>
             </div>
           </div>
 
           <div class="oq__step" data-step="contact" hidden>
-            <h2 class="ovl__title">Waar mogen we u bellen?</h2>
+            <h2 class="ovl__title" data-oq-contact-title>Waar mogen we u bellen?</h2>
+            <p class="ovl__sub" data-oq-prijs-sub hidden>Laat uw gegevens achter: uw richtprijs verschijnt meteen hierna. We bellen u binnen {facts.callbackWorkdays} werkdag voor een gratis plaatsbezoek.</p>
             <div class="ourgent" data-oq-urgent hidden>
               <p><strong>Komt er nu water binnen?</strong> Bel ons meteen, dan bekijken we wat er vandaag nog kan.</p>
               <div class="ovl__talk">
@@ -160,7 +211,7 @@ const VRAGEN = {
               <label class="field"><span>Nog iets dat we moeten weten? (optioneel)</span><textarea name="bericht" rows="3" placeholder="Bv. rijwoning, zolder niet geïsoleerd, foto's kan ik via WhatsApp sturen…"></textarea></label>
               <input type="text" name="website" class="cform__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
               <label class="check"><input type="checkbox" name="akkoord" required><span>Ik ga akkoord dat INGBELG mijn gegevens gebruikt om over deze aanvraag contact met mij op te nemen. Lees ons <a href="/privacybeleid" target="_blank">privacybeleid</a>.</span></label>
-              <button class="btn btn--primary btn--lg btn--block" type="submit"><span>Plaatsbezoek aanvragen</span><Icon name="arrow" /></button>
+              <button class="btn btn--primary btn--lg btn--block" type="submit"><span data-oq-submit-label>Plaatsbezoek aanvragen</span><Icon name="arrow" /></button>
               <p class="cform__note">Gratis en vrijblijvend · we bellen u binnen {facts.callbackWorkdays} werkdag terug · offerte binnen {facts.quoteHoursAfterVisit} uur na het bezoek</p>
               <p class="cform__msg" role="status" data-oform-msg></p>
             </form>
@@ -196,6 +247,34 @@ const VRAGEN = {
             <p class="cform__msg" role="status" data-oform-msg></p>
           </form>
         </section>
+
+        {/* ---------- Richtprijs (na het versturen) ---------- */}
+        {prijsActief && (
+          <section class="ovl__view oprijs" data-view="prijsresultaat" hidden>
+            <script type="application/json" data-prijzen set:html={JSON.stringify(prijzen)} />
+            <p class="ovl__lbl">Uw richtprijs</p>
+            <h2 class="ovl__title" data-prijs-title>Uw dak</h2>
+            <p class="oprijs__bedrag" data-prijs-bedrag></p>
+            <p class="oprijs__btw" data-prijs-btw></p>
+            <ul class="oprijs__rows" data-prijs-rows></ul>
+            <p class="ourgent ourgent--soft" data-prijs-premie hidden></p>
+            <p class="ovl__fine">Een richtprijs, geen offerte. Niet inbegrepen: {prijzen.nietInbegrepen}. Uw echte prijs krijgt u binnen {facts.quoteHoursAfterVisit} uur na het gratis plaatsbezoek.</p>
+            <p class="oprijs__next" data-prijs-next></p>
+            <div class="ovl__grid2 ovl__after">
+              <button type="button" class="ochoice" data-go="premie">
+                <span class="ochoice__ico"><Icon name="euro" /></span>
+                <span class="ochoice__txt"><strong>Bereken uw exacte premie</strong><em>Met uw inkomen, in 1 minuut</em></span>
+                <Icon name="chevron" />
+              </button>
+              <a class="ochoice" href="/realisaties" data-keuze="realisaties">
+                <span class="ochoice__ico"><Icon name="home" /></span>
+                <span class="ochoice__txt"><strong>Bekijk onze realisaties</strong><em>Echte werven, voor en na</em></span>
+                <Icon name="chevron" />
+              </a>
+            </div>
+            <div class="oprijs__close"><button type="button" class="btn btn--line" data-ovl-close><span>Sluiten</span></button></div>
+          </section>
+        )}
 
         {/* ---------- Bedankt ---------- */}
         <section class="ovl__view ovl__done" data-view="klaar" hidden>

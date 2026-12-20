@@ -1,0 +1,30 @@
+{
+  "_uitleg": "Richtprijzen voor 'Wat kost mijn dak?' in het offertevenster (OfferteModal.astro + public/js/offerte.js). Bedragen per m², excl. btw, [van, tot]. 'actief': false = niet zichtbaar op de site (wel in npm run dev). Enkel op true zetten met bedragen die Magomed heeft bevestigd; 'nagekeken' = datum van die bevestiging.",
+  "actief": false,
+  "nagekeken": null,
+  "_bron": "VOORLOPIG (20.12.2026), nog niet bevestigd: 'van' met isolatie = kern van twee echte INGBELG-offertes 2026 (hellend Zele 84 m² 14 cm PIR: 218; plat aanbouw 65 m²: 180, zie calculator.js). 'zonder isolatie' = dat min de PIR-laag (65/m²). 'tot' = +25 %. Asbest: marktprijs 2026, geen eigen offerte.",
+  "btw": 0.06,
+  "isolatie": "14 cm PIR",
+  "asbestM2": [25, 35],
+  "types": {
+    "hellend": {
+      "label": "Hellend dak",
+      "dienst": "Hellende daken",
+      "img": "hellend",
+      "gemiddeldM2": 80,
+      "bedekking": [
+        { "id": "pannen", "label": "Dakpannen", "img": "", "metIsolatie": [218, 270], "zonderIsolatie": [153, 190] }
+      ]
+    },
+    "plat": {
+      "label": "Plat dak",
+      "dienst": "Platte daken",
+      "img": "plat",
+      "gemiddeldM2": 40,
+      "bedekking": [
+        { "id": "epdm", "label": "EPDM", "img": "", "metIsolatie": [180, 225], "zonderIsolatie": [115, 145] }
+      ]
+    }
+  },
+  "nietInbegrepen": "nok, gevelpannen, dakgoten, dakramen en afvoeren: die hangen af van uw woning"
+}
