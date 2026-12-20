@@ -5,7 +5,9 @@
    tot iemand het venster opent. Zonder JavaScript gaan de knoppen gewoon naar #contact.
    Aanvragen gaan via window.ingbelgLead.send (main.js) naar /api/contact, net als het formulier.
    Prijzen van werken: enkel in "Wat kost mijn dak?" (richtprijzen.json), pas na de contactgegevens en
-   alleen als 'actief' (door Magomed bevestigde bedragen); in npm run dev altijd zichtbaar om te testen. */
+   alleen als 'actief' (door Magomed bevestigde bedragen); in npm run dev altijd zichtbaar om te testen.
+   Niet actief: de markup staat er wel (in de <template>, niet geïndexeerd), maar enkel de voorbeeldlink
+   https://ingbelg.be/?voorbeeld=prijs toont hem, met een banner, en verstuurt niets (om te laten nakijken). */
 import facts from '../../data/site-facts.json';
 import prijzen from '../../data/richtprijzen.json';
 import { FORM_SERVICES } from '../../data/navigation';
@@ -39,7 +41,7 @@ const VRAGEN = {
 } as const;
 ---
 <template id="offerteTpl">
-  <dialog class="ovl" aria-labelledby="ovlTitle">
+  <dialog class="ovl" aria-labelledby="ovlTitle" data-prijs-actief={prijsActief ? '1' : '0'}>
     <div class="ovl__box">
       <header class="ovl__bar">
         <button type="button" class="ovl__back" data-ovl-back hidden><Icon name="back" /><span>Terug</span></button>
@@ -48,6 +50,7 @@ const VRAGEN = {
       </header>
 
       <div class="ovl__body">
+        <p class="ovl__voorbeeld" data-prijs-voorbeeld hidden><strong>Voorbeeld</strong> met voorlopige prijzen: klanten zien dit niet en er wordt niets verzonden.</p>
         {/* ---------- Keuzemenu ---------- */}
         <section class="ovl__view" data-view="menu">
           <h2 class="ovl__title" id="ovlTitle">Waarmee kunnen we u helpen?</h2>
@@ -68,7 +71,7 @@ const VRAGEN = {
 
           <p class="ovl__lbl">Eerst uitzoeken</p>
           <div class="ovl__grid2">
-            {prijsActief && (
+            {(
               <button type="button" class="ochoice" data-go="prijs">
                 <span class="ochoice__ico"><Icon name="calc" /></span>
                 <span class="ochoice__txt"><strong>Wat kost mijn dak?</strong><em>Richtprijs in 1 minuut, met 6 % btw</em></span>
@@ -137,7 +140,7 @@ const VRAGEN = {
             </div>
           ))}
 
-          {prijsActief && (
+          {(
             <Fragment>
               <div class="oq__step" data-step="pdak" hidden>
                 <h2 class="ovl__title">Wat voor dak heeft u?</h2>
@@ -249,7 +252,7 @@ const VRAGEN = {
         </section>
 
         {/* ---------- Richtprijs (na het versturen) ---------- */}
-        {prijsActief && (
+        {(
           <section class="ovl__view oprijs" data-view="prijsresultaat" hidden>
             <script type="application/json" data-prijzen set:html={JSON.stringify(prijzen)} />
             <p class="ovl__lbl">Uw richtprijs</p>

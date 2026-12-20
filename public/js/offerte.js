@@ -30,6 +30,8 @@
   var LABELS = { daktype: 'Type dak', grootte: 'Oppervlakte', asbest: 'Asbest', dringend: 'Dringend', timing: 'Start' };
   var PREMIE = { cat4: { pct: 0.5, cap: 5750 }, cat3: { pct: 0.35, cap: 4025 } }; /* zelfde regels als calculator.js */
   var prijzen = null;
+  /* Voorbeeldlink voor de eigenaar zolang de prijzen niet actief zijn: ?voorbeeld=prijs (niets wordt verzonden). */
+  var voorbeeld = /[?&]voorbeeld=prijs(&|$)/.test(window.location.search);
 
   var dlg = null, body = null, backBtn = null;
   var view = 'menu', history_ = [];
@@ -46,6 +48,13 @@
 
     var pj = $('script[data-prijzen]', dlg);
     if (pj) { try { prijzen = JSON.parse(pj.textContent); } catch (err) { prijzen = null; } }
+    if (dlg.getAttribute('data-prijs-actief') === '1') voorbeeld = false;
+    else if (!voorbeeld) {
+      prijzen = null;
+      var item = $('[data-go="prijs"]', dlg);
+      if (item) item.parentNode.removeChild(item);
+    }
+    $('[data-prijs-voorbeeld]', dlg).hidden = !voorbeeld;
 
     $$('[data-ovl-close]', dlg).forEach(function (b) { b.addEventListener('click', function () { close(); }); });
     backBtn.addEventListener('click', back);
@@ -328,6 +337,7 @@
     msg.textContent = 'Verzenden…';
     var send = window.ingbelgLead && window.ingbelgLead.send;
     if (!send) { msg.className = 'cform__msg err'; msg.textContent = 'Er ging iets mis. Bel ons op +32 488 87 60 61.'; btn.disabled = false; return; }
+    if (prijs && voorbeeld) send = function () { return Promise.resolve('voorbeeld'); };
     send(payload, { form: prijs ? 'venster-prijs' : kind === 'quiz' ? 'venster-vragenlijst' : 'venster-terugbellen' }).then(function (how) {
       btn.disabled = false;
       msg.textContent = '';
@@ -353,7 +363,7 @@
     opts = opts || {};
     history_ = [];
     var first = start || 'menu';
-    if (first === 'prijs' && !$('[data-step="pdak"]', dlg)) first = 'menu'; /* prijzen nog niet actief */
+    if (first === 'prijs' && !prijzen) first = 'menu'; /* prijzen nog niet actief */
     if (first !== 'menu') history_.push({ view: 'menu', step: 0 });
     if (first === 'quiz' || first === 'menu') startQuiz(opts.service);
     if (first === 'prijs') { startPrijs(); first = 'quiz'; }
@@ -361,6 +371,9 @@
     if (!dlg.open) {
       dlg.showModal();
       document.documentElement.classList.add('ovl-open');
+      /* showModal zet de focus op de eerste knop (Terug); liever op de titel van het scherm. */
+      var t = $('.ovl__view:not([hidden]) .oq__step:not([hidden]) .ovl__title', dlg) || $('.ovl__view:not([hidden]) .ovl__title', dlg);
+      if (t) { t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
       /* Terugknop van de telefoon sluit het venster in plaats van de pagina te verlaten. */
       try { window.history.pushState({ ovl: 1 }, ''); pushed = true; } catch (err) { pushed = false; }
     }
@@ -385,4 +398,5 @@
   }, true);
 
   window.ingbelgOfferte = { open: open, close: close };
+  if (voorbeeld) open('prijs');
 })();
