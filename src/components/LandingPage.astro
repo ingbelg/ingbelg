@@ -90,7 +90,7 @@ import Icon from './site/Icon.astro';
 <div class="mobilebar">
   <a href={`tel:${facts.phoneE164}`}><Icon name="phone" decorative={false} />Bellen</a>
   <a href={`https://wa.me/${facts.phoneE164.replace('+', '')}`} target="_blank" rel="noopener"><Icon name="whatsapp" decorative={false} />WhatsApp</a>
-  <a class="mobilebar__cta" href="#contact">Plaatsbezoek</a>
+  <a class="mobilebar__cta" href="#contact" data-offerte>Plaatsbezoek</a>
 </div>
 
 </Layout>

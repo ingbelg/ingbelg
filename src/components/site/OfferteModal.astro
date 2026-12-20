@@ -1,0 +1,223 @@
+---
+/* OFFERTEVENSTER — opent op knoppen met data-offerte (public/js/offerte.js).
+   Keuzemenu → premie-calculator / korte vragenlijst (plaatsbezoek) / "Bel mij terug".
+   Staat in een <template>: niets ervan wordt getoond, gelezen of geladen (ook de foto's niet)
+   tot iemand het venster opent. Zonder JavaScript gaan de knoppen gewoon naar #contact.
+   Aanvragen gaan via window.ingbelgLead.send (main.js) naar /api/contact, net als het formulier.
+   Geen prijzen van werken tonen (afspraak klant); enkel premie, btw en de belofte (1 werkdag / 48 u). */
+import facts from '../../data/site-facts.json';
+import { FORM_SERVICES } from '../../data/navigation';
+import Icon from './Icon.astro';
+import PremieCalc from './PremieCalc.astro';
+
+const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}`;
+const hours = facts.openingHours.map((s) => `${s.label} ${s.opens}–${s.closes}`).join(' · ');
+
+/* Keuzes in stap 1. kind bepaalt welke vragen volgen (zie FLOWS in offerte.js). value = dienst in e-mail/Odoo. */
+const KEUZES = [
+  { kind: 'herstel', value: 'Daklek / herstelling', label: 'Daklek of herstelling', img: 'herstel' },
+  { kind: 'hellend', value: 'Hellende daken', label: 'Hellend dak vernieuwen', img: 'hellend' },
+  { kind: 'plat', value: 'Platte daken', label: 'Plat dak (EPDM)', img: 'plat' },
+  { kind: 'isolatie', value: 'Dakisolatie', label: 'Dakisolatie', img: 'isolatie' },
+  { kind: 'asbest', value: 'Asbestdak vervangen', label: 'Asbestdak vervangen', img: 'asbest' },
+  { kind: 'gevel', value: 'Gevelbekleding', label: 'Gevelbekleding', img: 'gevel' },
+  { kind: 'timmer', value: 'Timmerwerken en dakkapellen', label: 'Dakkapel of timmerwerk', img: 'timmer' },
+  { kind: 'zon', value: 'Zonnepanelen', label: 'Zonnepanelen', img: 'zon' },
+  { kind: 'anders', value: 'Weet ik nog niet', label: 'Iets anders of meerdere werken', img: '' },
+];
+
+/* Vragen met één keuze: klik = antwoord + volgende stap. */
+const VRAGEN = {
+  daktype: { title: 'Wat voor dak heeft u?', opts: [['Hellend dak', 'hellend'], ['Plat dak', 'plat'], ['Weet ik niet', '']] },
+  asbest: { title: 'Zit er asbest in het dak?', sub: 'Bv. oude golfplaten of leien van vóór 2001. Twijfelt u, dan kijken we het na bij het plaatsbezoek.', opts: [['Ja, vermoedelijk', ''], ['Nee', ''], ['Weet ik niet', '']] },
+  dringend: { title: 'Hoe dringend is het?', opts: [['Er komt nu water binnen', ''], ['Binnen enkele weken', ''], ['Geen haast, wel nakijken', '']] },
+  timing: { title: 'Wanneer wilt u starten?', opts: [['Zo snel mogelijk', ''], ['Binnen 3 maanden', ''], ['Later dit jaar', ''], ['Ik oriënteer me nog', '']] },
+} as const;
+---
+<template id="offerteTpl">
+  <dialog class="ovl" aria-labelledby="ovlTitle">
+    <div class="ovl__box">
+      <header class="ovl__bar">
+        <button type="button" class="ovl__back" data-ovl-back hidden><Icon name="back" /><span>Terug</span></button>
+        <img class="ovl__logo" src="/assets/logo-transparent.png" alt="INGBELG" width="430" height="207">
+        <button type="button" class="ovl__close" data-ovl-close aria-label="Venster sluiten"><Icon name="close" /></button>
+      </header>
+
+      <div class="ovl__body">
+        {/* ---------- Keuzemenu ---------- */}
+        <section class="ovl__view" data-view="menu">
+          <h2 class="ovl__title" id="ovlTitle">Waarmee kunnen we u helpen?</h2>
+
+          <p class="ovl__lbl">Meteen starten</p>
+          <div class="ovl__grid2">
+            <button type="button" class="ochoice ochoice--main" data-go="quiz">
+              <span class="ochoice__ico"><Icon name="clipboard" /></span>
+              <span class="ochoice__txt"><strong>Gratis plaatsbezoek aanvragen</strong><em>Een paar korte vragen · we bellen u binnen {facts.callbackWorkdays} werkdag</em></span>
+              <Icon name="chevron" />
+            </button>
+            <button type="button" class="ochoice ochoice--main" data-go="bel">
+              <span class="ochoice__ico"><Icon name="phone" /></span>
+              <span class="ochoice__txt"><strong>Bel mij terug</strong><em>Enkel uw naam en telefoonnummer</em></span>
+              <Icon name="chevron" />
+            </button>
+          </div>
+
+          <p class="ovl__lbl">Eerst uitzoeken</p>
+          <div class="ovl__grid2">
+            <button type="button" class="ochoice" data-go="premie">
+              <span class="ochoice__ico"><Icon name="euro" /></span>
+              <span class="ochoice__txt"><strong>Welke premie krijg ik?</strong><em>Dakpremie 2027 en 6 % btw, in 1 minuut</em></span>
+              <Icon name="chevron" />
+            </button>
+            <a class="ochoice" href="/realisaties" data-keuze="realisaties">
+              <span class="ochoice__ico"><Icon name="home" /></span>
+              <span class="ochoice__txt"><strong>Bekijk onze realisaties</strong><em>Echte INGBELG-werven, voor en na</em></span>
+              <Icon name="chevron" />
+            </a>
+          </div>
+
+          <p class="ovl__lbl">Liever meteen praten?</p>
+          <div class="ovl__talk">
+            <a class="btn btn--primary" href={`tel:${facts.phoneE164}`}><Icon name="phone" /><span>{facts.phone}</span></a>
+            <a class="btn btn--line" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+          </div>
+          <p class="ovl__hours">{hours} · Een daklek? Bel ons gerust meteen.</p>
+
+          <p class="ovl__rating"><span class="ovl__stars" aria-hidden="true"><Icon name="star" /><Icon name="star" /><Icon name="star" /><Icon name="star" /><Icon name="star" /></span> {facts.reviews.score} op Google · {facts.reviews.count} reviews</p>
+        </section>
+
+        {/* ---------- Premie-calculator ---------- */}
+        <section class="ovl__view" data-view="premie" hidden>
+          <h2 class="ovl__title">Welke premie krijg ik?</h2>
+          <p class="ovl__sub">Dakpremie (Mijn VerbouwPremie) voor dakisolatie, met de inkomensgrenzen voor aanvragen in 2027. Uw bedrag verschijnt meteen.</p>
+          <PremieCalc />
+          <p class="ovl__fine">Indicatief, geen officiële simulatie. Alle regels: <a href="/dakpremie">dakpremie 2027 uitgelegd</a>.</p>
+        </section>
+
+        {/* ---------- Vragenlijst (plaatsbezoek) ---------- */}
+        <section class="ovl__view" data-view="quiz" hidden>
+          <div class="oq__progress" aria-hidden="true"><span class="oq__count" data-oq-count></span><span class="oq__bar"><i data-oq-bar></i></span></div>
+
+          <div class="oq__step" data-step="dienst">
+            <h2 class="ovl__title">Wat moet er gebeuren?</h2>
+            <div class="otiles">
+              {KEUZES.map((k) => (
+                <button type="button" class={`otile${k.img ? '' : ' otile--text'}`} data-pick="dienst" data-value={k.value} data-kind={k.kind}>
+                  {k.img && <img src={`/assets/offerte/${k.img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async">}
+                  <span>{k.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {Object.entries(VRAGEN).map(([key, q]) => (
+            <div class="oq__step" data-step={key} hidden>
+              <h2 class="ovl__title">{q.title}</h2>
+              {'sub' in q && <p class="ovl__sub">{q.sub}</p>}
+              <div class="oopts">
+                {q.opts.map(([label, img]) => (
+                  <button type="button" class="oopt" data-pick={key} data-value={label}>
+                    {img ? <img src={`/assets/offerte/${img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async"> : <span class="oopt__dot"></span>}
+                    <span>{label}</span>
+                    <Icon name="chevron" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div class="oq__step" data-step="grootte" hidden>
+            <h2 class="ovl__title" data-oq-grootte-title>Hoe groot is het dak ongeveer?</h2>
+            <p class="ovl__sub">Een ruwe schatting volstaat: we meten alles op tijdens het plaatsbezoek.</p>
+            <output class="oq__m2" data-oq-m2>± 100 m²</output>
+            <input class="oq__range" type="range" min="10" max="300" step="5" value="100" aria-label="Oppervlakte in vierkante meter" data-oq-range>
+            <div class="oq__scale" aria-hidden="true"><span>10 m²</span><span>300+ m²</span></div>
+            <div class="oq__actions">
+              <button type="button" class="btn btn--line" data-pick="grootte" data-value="Weet ik niet"><span>Weet ik niet</span></button>
+              <button type="button" class="btn btn--primary" data-oq-m2-next><span>Volgende</span><Icon name="arrow" /></button>
+            </div>
+          </div>
+
+          <div class="oq__step" data-step="contact" hidden>
+            <h2 class="ovl__title">Waar mogen we u bellen?</h2>
+            <div class="ourgent" data-oq-urgent hidden>
+              <p><strong>Komt er nu water binnen?</strong> Bel ons meteen, dan bekijken we wat er vandaag nog kan.</p>
+              <div class="ovl__talk">
+                <a class="btn btn--primary" href={`tel:${facts.phoneE164}`}><Icon name="phone" /><span>{facts.phone}</span></a>
+                <a class="btn btn--line" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+              </div>
+              <p class="ovl__fine">Of laat hieronder uw gegevens achter, dan bellen wij u.</p>
+            </div>
+            <form class="oform" data-oform="quiz" novalidate>
+              <div class="cform__row">
+                <label class="field"><span>Naam <i>*</i></span><input type="text" name="naam" required autocomplete="name" placeholder="Voor- en achternaam"></label>
+                <label class="field"><span>Telefoon <i>*</i></span><input type="tel" name="telefoon" required autocomplete="tel" placeholder="+32 4.. .. .. .."></label>
+              </div>
+              <div class="cform__row">
+                <label class="field"><span>Gemeente <i>*</i></span><input type="text" name="gemeente" required autocomplete="address-level2" placeholder="Bv. Zottegem"></label>
+                <label class="field"><span>E-mail (optioneel)</span><input type="email" name="email" autocomplete="email" placeholder="naam@voorbeeld.be"></label>
+              </div>
+              <label class="field"><span>Nog iets dat we moeten weten? (optioneel)</span><textarea name="bericht" rows="3" placeholder="Bv. rijwoning, zolder niet geïsoleerd, foto's kan ik via WhatsApp sturen…"></textarea></label>
+              <input type="text" name="website" class="cform__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <label class="check"><input type="checkbox" name="akkoord" required><span>Ik ga akkoord dat INGBELG mijn gegevens gebruikt om over deze aanvraag contact met mij op te nemen. Lees ons <a href="/privacybeleid" target="_blank">privacybeleid</a>.</span></label>
+              <button class="btn btn--primary btn--lg btn--block" type="submit"><span>Plaatsbezoek aanvragen</span><Icon name="arrow" /></button>
+              <p class="cform__note">Gratis en vrijblijvend · we bellen u binnen {facts.callbackWorkdays} werkdag terug · offerte binnen {facts.quoteHoursAfterVisit} uur na het bezoek</p>
+              <p class="cform__msg" role="status" data-oform-msg></p>
+            </form>
+          </div>
+        </section>
+
+        {/* ---------- Bel mij terug ---------- */}
+        <section class="ovl__view" data-view="bel" hidden>
+          <h2 class="ovl__title">Bel mij terug</h2>
+          <p class="ovl__sub">Laat uw naam en nummer achter. We bellen u binnen {facts.callbackWorkdays} werkdag terug.</p>
+          <p class="ourgent ourgent--soft" data-bel-premie hidden>Uw premieberekening sturen we mee, dan overlopen we ze samen.</p>
+          <form class="oform" data-oform="bel" novalidate>
+            <div class="cform__row">
+              <label class="field"><span>Naam <i>*</i></span><input type="text" name="naam" required autocomplete="name" placeholder="Voor- en achternaam"></label>
+              <label class="field"><span>Telefoon <i>*</i></span><input type="tel" name="telefoon" required autocomplete="tel" placeholder="+32 4.. .. .. .."></label>
+            </div>
+            <label class="field">
+              <span>Waarover gaat het? (optioneel)</span>
+              <select name="dienst">
+                <option value="">Kies een dienst…</option>
+                {FORM_SERVICES.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
+            <fieldset class="ochips">
+              <legend>Wanneer past het best?</legend>
+              <label><input type="radio" name="moment" value="Zo snel mogelijk" checked><span>Zo snel mogelijk</span></label>
+              <label><input type="radio" name="moment" value="Voormiddag"><span>Voormiddag</span></label>
+              <label><input type="radio" name="moment" value="Namiddag"><span>Namiddag</span></label>
+            </fieldset>
+            <input type="text" name="website" class="cform__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <label class="check"><input type="checkbox" name="akkoord" required><span>Ik ga akkoord dat INGBELG mijn gegevens gebruikt om mij terug te bellen. Lees ons <a href="/privacybeleid" target="_blank">privacybeleid</a>.</span></label>
+            <button class="btn btn--primary btn--lg btn--block" type="submit"><span>Bel mij terug</span><Icon name="phone" /></button>
+            <p class="cform__msg" role="status" data-oform-msg></p>
+          </form>
+        </section>
+
+        {/* ---------- Bedankt ---------- */}
+        <section class="ovl__view ovl__done" data-view="klaar" hidden>
+          <span class="ovl__doneico"><Icon name="check" /></span>
+          <h2 class="ovl__title" data-done-title>Bedankt!</h2>
+          <p class="ovl__sub" data-done-text></p>
+          <p class="ovl__sub">Dringend? Bel <a class="link-tel" href={`tel:${facts.phoneE164}`}>{facts.phone}</a>.</p>
+          <div class="ovl__grid2 ovl__after">
+            <button type="button" class="ochoice" data-go="premie" data-done-premie>
+              <span class="ochoice__ico"><Icon name="euro" /></span>
+              <span class="ochoice__txt"><strong>Bereken intussen uw premie</strong><em>Dakpremie 2027, in 1 minuut</em></span>
+              <Icon name="chevron" />
+            </button>
+            <a class="ochoice" href="/realisaties" data-keuze="realisaties">
+              <span class="ochoice__ico"><Icon name="home" /></span>
+              <span class="ochoice__txt"><strong>Bekijk onze realisaties</strong><em>Echte werven, voor en na</em></span>
+              <Icon name="chevron" />
+            </a>
+          </div>
+          <button type="button" class="btn btn--line" data-ovl-close><span>Sluiten</span></button>
+        </section>
+      </div>
+    </div>
+  </dialog>
+</template>

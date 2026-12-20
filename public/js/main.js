@@ -72,6 +72,7 @@
       var href = a.getAttribute('href') || '';
       var target = href.length > 1 && href.charAt(0) === '#' ? document.getElementById(href.slice(1)) : null;
       closeNav();
+      if (a.hasAttribute('data-offerte') && e.defaultPrevented) return; // offertevenster (offerte.js) neemt over
       if (!target) return; // tel:, mailto: ... — laat de browser het afhandelen
       e.preventDefault();
 
@@ -226,20 +227,88 @@
 
   }
 
-  /* ---------- Predvybor dienst (T-12) ---------- */
-  var dienstSelect = $('select[name="dienst"]');
-  var sourceBlockField = $('input[name="source_block"]');
-  $$('[data-service]').forEach(function (a) {
-    a.addEventListener('click', function () {
-      var service = a.getAttribute('data-service');
-      if (dienstSelect) {
-        var match = Array.prototype.find.call(dienstSelect.options, function (o) { return o.value === service; });
-        if (match) dienstSelect.value = service;
-      }
-      if (sourceBlockField) sourceBlockField.value = service;
-      if (service === 'Premie-check' && window.ingbelgTrack) window.ingbelgTrack('premie_check_to_form');
-    });
+  /* ---------- Predvybor dienst (T-12) ----------
+     Via delegatie: ook knoppen die later verschijnen (resultaat van de calculator) tellen mee.
+     Knoppen in het offertevenster regelt public/js/offerte.js zelf. */
+  var dienstSelect = $('#offerteForm select[name="dienst"]');
+  var sourceBlockField = $('#offerteForm input[name="source_block"]');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-service]');
+    if (!a || a.closest('.ovl') || a.hasAttribute('data-offerte')) return;
+    var service = a.getAttribute('data-service');
+    if (dienstSelect) {
+      var match = Array.prototype.find.call(dienstSelect.options, function (o) { return o.value === service; });
+      if (match) dienstSelect.value = service;
+    }
+    if (sourceBlockField) sourceBlockField.value = service;
+    if (service === 'Premie-check' && window.ingbelgTrack) window.ingbelgTrack('premie_check_to_form');
   });
+
+  /* ---------- Aanvraag versturen (gedeeld door het formulier en het offertevenster) ---------- */
+
+  /* Herkomst van de bezoeker uit de adresbalk (UTM, Google Ads-klik, ChatGPT-advertentie).
+     Enkel gelezen bij het versturen, niets opgeslagen op het toestel. */
+  var trafficSource = function () {
+    var q = new URLSearchParams(window.location.search);
+    var parts = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return q.get(k) || ''; }).filter(Boolean);
+    var clicks = [];
+    if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) clicks.push('Google Ads-klik');
+    if (q.get('oppref')) clicks.push('ChatGPT-advertentie');
+    var out = parts.join(' / ') + (clicks.length ? (parts.length ? ' ' : '') + '(' + clicks.join(', ') + ')' : '');
+    return out.slice(0, 200);
+  };
+
+  /* Klikcode van Google Ads (gclid/gbraid/wbraid) uit de adresbalk, zodat een aanvraag later aan de juiste
+     advertentieklik gekoppeld kan worden (offline conversie). Enkel gelezen bij het versturen. */
+  var clickCode = function () {
+    var q = new URLSearchParams(window.location.search);
+    var key = ['gclid', 'gbraid', 'wbraid'].filter(function (k) { return q.get(k); })[0];
+    return key ? key + ' ' + q.get(key).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 150) : '';
+  };
+
+  /* Terugval als de server de aanvraag niet kon versturen: het e-mailprogramma opent met de aanvraag. */
+  var openMailto = function (payload) {
+    var body =
+      'Naam: ' + payload.naam + '\n' +
+      'Telefoon: ' + payload.telefoon + '\n' +
+      'E-mail: ' + (payload.email || '-') + '\n' +
+      'Gemeente: ' + (payload.gemeente || '-') + '\n' +
+      'Dienst: ' + payload.dienst + '\n\n' +
+      'Project:\n' + (payload.bericht || '-');
+    window.location.href = 'mailto:info@ingbelg.be'
+      + '?subject=' + encodeURIComponent('Offerteaanvraag — ' + payload.dienst)
+      + '&body=' + encodeURIComponent(body);
+  };
+
+  /* Verstuurt een aanvraag naar /api/contact. Vult herkomst en klikcode zelf aan.
+     Belooft 'sent' (verstuurd) of 'mailto' (terugval geopend); meet lead_form_submit in beide gevallen. */
+  var sendLead = function (payload, meta) {
+    payload.herkomst = trafficSource();
+    payload.klikcode = clickCode();
+    var track = function () {
+      if (window.ingbelgTrack) window.ingbelgTrack('lead_form_submit', { dienst: payload.dienst, formulier: (meta && meta.form) || 'pagina' });
+    };
+    return fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) throw new Error('server responded ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      // Geen e-mailprovider gekoppeld (delivered:false): de aanvraag is niet verstuurd. Toon dan geen
+      // bedankt-bericht maar val terug op mailto, zodat er nooit stilzwijgend een aanvraag verloren gaat.
+      if (data && data.delivered === false) { openMailto(payload); track(); return 'mailto'; }
+      track();
+      return 'sent';
+    }).catch(function () {
+      // Server niet bereikbaar (bv. statische hosting zonder /api) — terugval op mailto.
+      openMailto(payload);
+      track();
+      return 'mailto';
+    });
+  };
+  window.ingbelgLead = { send: sendLead };
 
   /* ---------- Formulier ---------- */
   if (document.getElementById('offerteForm')) {
@@ -268,26 +337,6 @@
       return;
     }
 
-    /* Herkomst van de bezoeker uit de adresbalk (UTM, Google Ads-klik, ChatGPT-advertentie).
-       Enkel gelezen bij het versturen, niets opgeslagen op het toestel. */
-    var trafficSource = function () {
-      var q = new URLSearchParams(window.location.search);
-      var parts = ['utm_source', 'utm_medium', 'utm_campaign'].map(function (k) { return q.get(k) || ''; }).filter(Boolean);
-      var clicks = [];
-      if (q.get('gclid') || q.get('gbraid') || q.get('wbraid')) clicks.push('Google Ads-klik');
-      if (q.get('oppref')) clicks.push('ChatGPT-advertentie');
-      var out = parts.join(' / ') + (clicks.length ? (parts.length ? ' ' : '') + '(' + clicks.join(', ') + ')' : '');
-      return out.slice(0, 200);
-    };
-
-    /* Klikcode van Google Ads (gclid/gbraid/wbraid) uit de adresbalk, zodat een aanvraag later aan de juiste
-       advertentieklik gekoppeld kan worden (offline conversie). Enkel gelezen bij het versturen. */
-    var clickCode = function () {
-      var q = new URLSearchParams(window.location.search);
-      var key = ['gclid', 'gbraid', 'wbraid'].filter(function (k) { return q.get(k); })[0];
-      return key ? key + ' ' + q.get(key).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 150) : '';
-    };
-
     var d = new FormData(form);
     var payload = {
       naam: d.get('naam'),
@@ -299,51 +348,18 @@
       bericht: d.get('bericht') || '',
       website: d.get('website') || '',
       source_block: d.get('source_block') || '',
-      premie_summary: d.get('premie_summary') || '',
-      herkomst: trafficSource(),
-      klikcode: clickCode()
-    };
-
-    var fallbackToMailto = function () {
-      var body =
-        'Naam: ' + payload.naam + '\n' +
-        'Telefoon: ' + payload.telefoon + '\n' +
-        'E-mail: ' + (payload.email || '-') + '\n' +
-        'Gemeente: ' + (payload.gemeente || '-') + '\n' +
-        'Dienst: ' + payload.dienst + '\n\n' +
-        'Project:\n' + (payload.bericht || '-');
-
-      window.location.href = 'mailto:info@ingbelg.be'
-        + '?subject=' + encodeURIComponent('Offerteaanvraag — ' + payload.dienst)
-        + '&body=' + encodeURIComponent(body);
-
-      msg.className = 'cform__msg ok';
-      msg.textContent = 'Bedankt, ' + payload.naam + '. Uw e-mailprogramma opent met de aanvraag. We bellen u binnen 1 werkdag terug op ' + payload.telefoon + '.';
-      form.reset();
-      if (window.ingbelgTrack) window.ingbelgTrack('lead_form_submit', { dienst: payload.dienst });
+      premie_summary: d.get('premie_summary') || ''
     };
 
     msg.className = 'cform__msg';
     msg.textContent = 'Verzenden…';
 
-    fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    }).then(function (res) {
-      if (!res.ok) throw new Error('server responded ' + res.status);
-      return res.json();
-    }).then(function (data) {
-      // Geen e-mailprovider gekoppeld (delivered:false): de aanvraag is niet verstuurd. Toon dan geen
-      // bedankt-bericht maar val terug op mailto, zodat er nooit stilzwijgend een aanvraag verloren gaat.
-      if (data && data.delivered === false) { fallbackToMailto(); return; }
+    sendLead(payload, { form: 'pagina' }).then(function (how) {
       msg.className = 'cform__msg ok';
-      msg.textContent = 'Bedankt, ' + payload.naam + '. We bellen u binnen 1 werkdag terug op ' + payload.telefoon + '. Dringend? Bel +32 488 87 60 61.';
+      msg.textContent = how === 'mailto'
+        ? 'Bedankt, ' + payload.naam + '. Uw e-mailprogramma opent met de aanvraag. We bellen u binnen 1 werkdag terug op ' + payload.telefoon + '.'
+        : 'Bedankt, ' + payload.naam + '. We bellen u binnen 1 werkdag terug op ' + payload.telefoon + '. Dringend? Bel +32 488 87 60 61.';
       form.reset();
-      if (window.ingbelgTrack) window.ingbelgTrack('lead_form_submit', { dienst: payload.dienst });
-    }).catch(function () {
-      // Server niet bereikbaar (bv. statische hosting zonder /api) — terugval op mailto.
-      fallbackToMailto();
     });
   });
   }

@@ -27,7 +27,7 @@ const { svc } = pageKinds(page);
         {svc.doTicks.map((t) => <li>{t}</li>)}
       </ul>
       <div class="about__cta">
-        <a class="btn btn--primary" href="#contact"><span>Vraag een gratis plaatsbezoek</span></a>
+        <a class="btn btn--primary" href="#contact" data-offerte><span>Vraag een gratis plaatsbezoek</span></a>
         <a class="btn btn--line" href={`tel:${facts.phoneE164}`}><span>{facts.phone}</span></a>
       </div>
     </div>

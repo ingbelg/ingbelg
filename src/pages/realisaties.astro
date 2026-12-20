@@ -49,7 +49,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
     </h1>
     <p class="hero__lead">Sleep over de foto's en zie hoe het dak eruitzag voor we begonnen, en hoe we het achterlieten. Geen stockfoto's: alles komt van onze werven.</p>
     <div class="hero__cta">
-      <a class="btn btn--primary btn--lg" href="#contact"><span>Vraag een gratis plaatsbezoek</span></a>
+      <a class="btn btn--primary btn--lg" href="#contact" data-offerte><span>Vraag een gratis plaatsbezoek</span></a>
       <a class="btn btn--glass btn--lg" href={`tel:${facts.phoneE164}`}><span>{facts.phone}</span></a>
     </div>
     <p class="hero__note">Gratis en vrijblijvend &middot; we bellen u binnen {facts.callbackWorkdays} werkdag terug voor een afspraak &middot; <a href={wa} target="_blank" rel="noopener">Stuur een foto via WhatsApp</a></p>
@@ -91,7 +91,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
 
     <div class="project-cta reveal">
       <p class="project-cta__text">Wilt u weten wat er met uw dak moet gebeuren? We komen gratis kijken en u krijgt binnen {facts.quoteHoursAfterVisit} uur na het plaatsbezoek een duidelijke offerte.</p>
-      <a class="btn btn--primary btn--lg" href="#contact"><span>Vraag een gratis plaatsbezoek</span></a>
+      <a class="btn btn--primary btn--lg" href="#contact" data-offerte><span>Vraag een gratis plaatsbezoek</span></a>
     </div>
   </div>
 </section>
@@ -127,7 +127,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
 <div class="mobilebar">
   <a href={`tel:${facts.phoneE164}`}><Icon name="phone" decorative={false} />Bellen</a>
   <a href={`https://wa.me/${facts.phoneE164.replace('+', '')}`} target="_blank" rel="noopener"><Icon name="whatsapp" decorative={false} />WhatsApp</a>
-  <a class="mobilebar__cta" href="#contact">Plaatsbezoek</a>
+  <a class="mobilebar__cta" href="#contact" data-offerte>Plaatsbezoek</a>
 </div>
 
 </Layout>

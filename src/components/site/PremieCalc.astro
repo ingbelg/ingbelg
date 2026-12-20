@@ -1,0 +1,70 @@
+---
+/* Premie-calculator: formulier + resultaat. Rekent live (public/js/calculator.js, ingbelgCalc.init).
+   Gebruikt op de startpagina (#calculator) en in het offertevenster (OfferteModal). Geen id's:
+   het script zoekt alles via [data-calc] en de veldnamen, zodat twee calculators op één pagina kunnen. */
+---
+<div class="calc" data-calc>
+  <form class="calc__form" novalidate>
+    <div class="calc__row">
+      <label class="field">
+        <span>Type dak</span>
+        <select name="type">
+          <option value="hellend">Hellend dak</option>
+          <option value="plat">Plat dak</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Dakoppervlakte (m²)</span>
+        <input type="number" name="m2" min="1" max="500" step="1" value="100" inputmode="numeric">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Isolatiedikte (PIR)</span>
+      <select name="dikte">
+        <option value="12">12 cm</option>
+        <option value="14" selected>14 cm</option>
+        <option value="16">16 cm</option>
+      </select>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="asbest">
+      <span>Vóór de isolatie moet er asbest verwijderd worden</span>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" name="btw10jaar">
+      <span>Mijn woning is ouder dan 10 jaar en ik gebruik ze zelf als woning</span>
+    </label>
+
+    <div class="calc__row">
+      <label class="field">
+        <span>Gezinssamenstelling</span>
+        <select name="gezin">
+          <option value="alleenstaand">Alleenstaand</option>
+          <option value="koppel" selected>Koppel of samenwonend</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Personen ten laste</span>
+        <input type="number" name="personen" min="0" max="10" step="1" value="0" inputmode="numeric">
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Gezamenlijk belastbaar jaarinkomen huishouden (€)</span>
+      <input type="number" name="inkomen" min="0" step="500" placeholder="Bv. 55000" inputmode="numeric">
+    </label>
+    <p class="calc__cat" data-calc-cat aria-live="polite" hidden></p>
+
+    <label class="field">
+      <span>Gemeente</span>
+      <input type="text" name="gemeente" placeholder="Bv. Zottegem">
+    </label>
+  </form>
+
+  <div class="calc__result" data-calc-result aria-live="polite">
+    <p class="calc__placeholder">Vul uw <strong>jaarinkomen</strong> in: uw premie verschijnt hier meteen.</p>
+  </div>
+</div>

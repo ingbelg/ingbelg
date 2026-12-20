@@ -45,7 +45,7 @@ import Icon from '../components/site/Icon.astro';
           <li><a href="#faq">FAQ</a></li>
         </ul>
         <div class="nav__mobilecta">
-          <a class="btn btn--primary btn--block" href="#contact"><span>Gratis plaatsbezoek</span></a>
+          <a class="btn btn--primary btn--block" href="#contact" data-offerte><span>Gratis plaatsbezoek</span></a>
           <a class="btn btn--ghost btn--block" href={`tel:${facts.phoneE164}`}><span>{facts.phone}</span></a>
         </div>
       </nav>
@@ -106,7 +106,7 @@ import Icon from '../components/site/Icon.astro';
 <div class="mobilebar">
   <a href={`tel:${facts.phoneE164}`}><Icon name="phone" decorative={false} />Bellen</a>
   <a href={`https://wa.me/${facts.phoneE164.replace('+', '')}`} target="_blank" rel="noopener"><Icon name="whatsapp" decorative={false} />WhatsApp</a>
-  <a class="mobilebar__cta" href="#contact">Plaatsbezoek</a>
+  <a class="mobilebar__cta" href="#contact" data-offerte>Plaatsbezoek</a>
 </div>
 
 {/* Lightbox */}

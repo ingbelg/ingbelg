@@ -30,7 +30,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
     </h1>
     <p class="hero__lead">{page.lead}</p>
     <div class="hero__cta">
-      <a class="btn btn--primary btn--lg" href="#contact"><span>Vraag een gratis plaatsbezoek</span></a>
+      <a class="btn btn--primary btn--lg" href="#contact" data-offerte><span>Vraag een gratis plaatsbezoek</span></a>
       {page.heroWhatsapp
         ? <a class="btn btn--glass btn--lg" href={wa} target="_blank" rel="noopener"><span>Stuur een foto via WhatsApp</span></a>
         : <a class="btn btn--glass btn--lg" href={`tel:${facts.phoneE164}`}><span>{facts.phone}</span></a>}

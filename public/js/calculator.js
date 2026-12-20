@@ -30,10 +30,6 @@
 
   var $ = function (s, c) { return (c || document).querySelector(s); };
 
-  var form = $('#calcForm');
-  var result = $('#calcResult');
-  if (!form || !result) return;
-
   var fmt = function (n) {
     return '€ ' + Math.round(n).toLocaleString('nl-BE');
   };
@@ -77,17 +73,18 @@
 
   var typeLabels = { hellend: 'Hellend dak', plat: 'Plat dak' };
 
-  var readForm = function () {
+  var readForm = function (form) {
+    var f = function (name) { return form.elements.namedItem(name); };
     return {
-      type: $('#calcType').value,
-      m2: $('#calcM2').value,
-      dikte: $('#calcDikte').value,
-      asbest: $('#calcAsbest').checked,
-      btw10jaar: $('#calcBtw10jaar').checked,
-      gezin: $('#calcGezin').value,
-      personen: $('#calcPersonen').value,
-      inkomen: $('#calcInkomen').value,
-      gemeente: $('#calcGemeente').value
+      type: f('type').value,
+      m2: f('m2').value,
+      dikte: f('dikte').value,
+      asbest: f('asbest').checked,
+      btw10jaar: f('btw10jaar').checked,
+      gezin: f('gezin').value,
+      personen: f('personen').value,
+      inkomen: f('inkomen').value,
+      gemeente: f('gemeente').value
     };
   };
 
@@ -162,7 +159,14 @@
 
   var CATEGORIE_LABEL = { cat4: 'categorie 4', cat3: 'categorie 3', ineligible: 'categorie 1 of 2' };
 
-  var render = function (r) {
+  /* Plaatje met de inkomenscategorie meteen onder het inkomensveld (zoals de officiële simulator het noemt). */
+  var CATEGORIE_UITLEG = {
+    cat4: '<strong>Categorie 4</strong> · u krijgt 50 % van de isolatiefactuur terug, tot € 5.750.',
+    cat3: '<strong>Categorie 3</strong> · u krijgt 35 % van de isolatiefactuur terug, tot € 4.025.',
+    ineligible: '<strong>Categorie 1 of 2</strong> · sinds 1 maart 2026 geen dakpremie meer. Wel 6 % btw als uw woning ouder is dan 10 jaar.'
+  };
+
+  var render = function (r, result) {
     var rows = '';
 
     rows += '<li><span>Rd-waarde isolatie (indicatief)</span><strong>R ' + r.rWaarde.toFixed(1).replace('.', ',') + '</strong></li>';
@@ -233,25 +237,72 @@
       '<div class="calc__total"><span>Geschatte totale premie</span><strong>' + fmt(r.totaal) + '</strong></div>' +
       btwVoordeelRow +
       zonderPremie +
-      '<a class="btn btn--line calc__cta" href="#contact" data-service="Premie-check"><span>Laat dit nakijken tijdens een gratis plaatsbezoek</span></a>' +
+      '<a class="btn btn--line calc__cta" href="#contact" data-service="Premie-check" data-calc-cta><span>Laat dit nakijken tijdens een gratis plaatsbezoek</span></a>' +
       footnotes +
       jaarNoot;
-
-    if (window.ingbelgTrack) window.ingbelgTrack('premie_check_complete', { totaal: Math.round(r.totaal) });
-
-    var summaryField = $('input[name="premie_summary"]');
-    if (summaryField) {
-      summaryField.value = typeLabels[r.type] + ', ' + r.m2 + ' m², ' + r.dikte + ' cm PIR' +
-        (r.asbest ? ', incl. asbestverwijdering' : '') +
-        (r.categorie ? ', ' + CATEGORIE_LABEL[r.categorie] : '') +
-        ', btw ' + (r.btw10jaar ? '6 %' : '21 %') +
-        ', geschatte premie ' + fmt(r.totaal) +
-        ', intern richtbedrag werken ' + fmt(r.kostTotaal) + ' excl. btw (niet getoond aan de klant)';
-    }
   };
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    render(calculate(readForm()));
-  });
+  /* Samenvatting voor de e-mail aan INGBELG (verborgen veld premie_summary): bevat ook het interne richtbedrag. */
+  var summarize = function (r) {
+    return typeLabels[r.type] + ', ' + r.m2 + ' m², ' + r.dikte + ' cm PIR' +
+      (r.asbest ? ', incl. asbestverwijdering' : '') +
+      (r.categorie ? ', ' + CATEGORIE_LABEL[r.categorie] : '') +
+      ', btw ' + (r.btw10jaar ? '6 %' : '21 %') +
+      ', geschatte premie ' + fmt(r.totaal) +
+      ', intern richtbedrag werken ' + fmt(r.kostTotaal) + ' excl. btw (niet getoond aan de klant)';
+  };
+
+  /* Eén calculator activeren. root = [data-calc]. Rekent bij elke wijziging (live, geen knop).
+     opts.onSummary(tekst): wat er met de samenvatting gebeurt; standaard het verborgen veld van het
+     offerteformulier onderaan de pagina. Geeft { summary() } terug. */
+  var init = function (root, opts) {
+    opts = opts || {};
+    var form = $('form', root);
+    var result = $('[data-calc-result]', root);
+    var cat = $('[data-calc-cat]', root);
+    if (!form || !result || root.getAttribute('data-calc-ready')) return null;
+    root.setAttribute('data-calc-ready', '1');
+
+    var summary = '';
+    var tracked = false;
+    var timer = null;
+    var shown = false;
+
+    var update = function () {
+      var r = calculate(readForm(form));
+      if (cat) {
+        cat.hidden = !r.categorie;
+        cat.className = 'calc__cat' + (r.categorie ? ' calc__cat--' + r.categorie : '');
+        cat.innerHTML = r.categorie ? CATEGORIE_UITLEG[r.categorie] : '';
+      }
+      /* Tot het inkomen ingevuld is, blijft de uitnodiging staan; daarna rekent elke wijziging mee. */
+      if (!r.inkomenIngevuld && !shown) return;
+      shown = true;
+      render(r, result);
+      summary = summarize(r);
+      if (opts.onSummary) opts.onSummary(summary);
+      else {
+        var field = $('#offerteForm input[name="premie_summary"]');
+        if (field) field.value = summary;
+      }
+      /* Eén meting per calculator: pas als er een echte berekening is (inkomen + oppervlakte). */
+      if (!tracked && r.inkomenIngevuld && !r.geenOppervlakte) {
+        tracked = true;
+        if (window.ingbelgTrack) window.ingbelgTrack('premie_check_complete', { totaal: Math.round(r.totaal), plaats: opts.place || 'pagina' });
+      }
+    };
+
+    var schedule = function (e) {
+      clearTimeout(timer);
+      timer = setTimeout(update, e && e.type === 'input' ? 250 : 0);
+    };
+    form.addEventListener('input', schedule);
+    form.addEventListener('change', schedule);
+    form.addEventListener('submit', function (e) { e.preventDefault(); update(); });
+
+    return { summary: function () { return summary; } };
+  };
+
+  window.ingbelgCalc = { init: init };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-calc]'), function (root) { init(root); });
 })();

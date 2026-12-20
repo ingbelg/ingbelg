@@ -1,5 +1,6 @@
 ---
 import facts from '../data/site-facts.json';
+import OfferteModal from '../components/site/OfferteModal.astro';
 // Lettertypes lokaal (fontsource) i.p.v. Google Fonts: geen IP-doorgifte aan Google, en sneller.
 import '@fontsource/roboto-condensed/latin-400.css';
 import '@fontsource/roboto-condensed/latin-500.css';
@@ -167,8 +168,11 @@ const adsWhatsappLabel = import.meta.env.PUBLIC_ADS_WHATSAPP_LABEL || '';
   </div>
 </div>
 
+<OfferteModal />
+
 <script is:inline src="/js/calculator.js"></script>
 <script is:inline src="/js/main.js"></script>
+<script is:inline src="/js/offerte.js"></script>
 <script is:inline src="/js/consent.js"></script>
 </body>
 </html>
