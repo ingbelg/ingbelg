@@ -2,8 +2,10 @@
    1. Laadt de module pas na de eerste interactie: de hero en de telefoon blijven snel.
    2. Schuift de onderkant van het 3D-beeld boven de vaste balk 'Bellen / WhatsApp / Plaatsbezoek' op de telefoon.
    3. Zonder videoversnelling (software-WebGL) bevriest de scène de pagina seconden lang: dan meteen de platte
-      doorsnede van de module; de calculator blijft werken.
-   4. Houdt de pagina op haar plaats als de module start (menu-klik onderweg, of bezoeker al voorbij het blok). */
+      doorsnede van de module.
+   4. De calculator van de module (demoprijzen) staat uit: 'Bereken uw prijs' opent ons eigen venster 'Wat kost mijn dak?'
+      (offerte.js). Zolang die prijzen niet actief zijn, is het 'Gratis plaatsbezoek' met het gewone keuzemenu.
+   5. Houdt de pagina op haar plaats als de module start (menu-klik onderweg, of bezoeker al voorbij het blok). */
 (function () {
   var roof = document.querySelector('ingbelg-roof');
   if (!roof) return;
@@ -54,8 +56,36 @@
     if (!roof.shadowRoot) { before = roof.offsetHeight; }
   }).observe(roof);
 
+  function prijsActief() {
+    var tpl = document.getElementById('offerteTpl');
+    var dlg = document.querySelector('dialog.ovl') || (tpl && tpl.content.querySelector('dialog'));
+    var stand = dlg && dlg.getAttribute('data-prijs-actief');
+    return (stand && stand !== '0') || /[?&]voorbeeld=prijs(&|$)/.test(location.search);
+  }
+
+  function useOwnCalculator(shadow) {
+    var prijs = prijsActief();
+    shadow.querySelectorAll('a[href="#dakprijs"]').forEach(function (a) {
+      var arrow = a.querySelector('span');
+      a.textContent = prijs ? 'Bereken uw prijs' : 'Gratis plaatsbezoek';
+      if (arrow) { a.append(' ', arrow); arrow.textContent = '\u2197'; }
+      a.setAttribute('href', '#contact');
+      a.onclick = function (e) {
+        e.preventDefault();
+        if (window.ingbelgOfferte && window.HTMLDialogElement) window.ingbelgOfferte.open(prijs ? 'prijs' : 'menu');
+        else document.getElementById('contact').scrollIntoView();
+      };
+    });
+    var label = shadow.querySelector('.dtop .dlabel');
+    if (label) label.textContent = 'Dakopbouw in 3D';
+  }
+
   function ready() {
     if (!roof.shadowRoot) return;
+    var style = document.createElement('style');
+    style.textContent = '#dakprijs{display:none}.dbottom{margin-bottom:var(--site-bar,0px)}';
+    roof.shadowRoot.appendChild(style);
+    useOwnCalculator(roof.shadowRoot);
     var delta = roof.offsetHeight - before;
     if (target && Date.now() - targetAt < 4000) {
       if (target !== roof) target.scrollIntoView();   // menu-klik was nog onderweg
@@ -64,9 +94,6 @@
     }
     var bar = document.querySelector('.mobilebar');
     if (!bar || !window.ResizeObserver) return;
-    var style = document.createElement('style');
-    style.textContent = '.dbottom{margin-bottom:var(--site-bar,0px)}';
-    roof.shadowRoot.appendChild(style);
     new ResizeObserver(function () { roof.style.setProperty('--site-bar', bar.offsetHeight + 'px'); }).observe(bar);
   }
 

@@ -15,6 +15,8 @@ import Icon from './Icon.astro';
 import PremieCalc from './PremieCalc.astro';
 
 const prijsActief = prijzen.actief || import.meta.env.DEV;
+/* Testversie op Vercel (preview): zelfde stand als de voorbeeldlink, met banner, en er wordt niets verzonden. */
+const prijsStand = prijsActief ? '1' : process.env.VERCEL_ENV === 'preview' ? 'voorbeeld' : '0';
 const prijsTypes = Object.entries(prijzen.types);
 const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}`;
 const hours = facts.openingHours.map((s) => `${s.label} ${s.opens}–${s.closes}`).join(' · ');
@@ -41,7 +43,7 @@ const VRAGEN = {
 } as const;
 ---
 <template id="offerteTpl">
-  <dialog class="ovl" aria-labelledby="ovlTitle" data-prijs-actief={prijsActief ? '1' : '0'}>
+  <dialog class="ovl" aria-labelledby="ovlTitle" data-prijs-actief={prijsStand}>
     <div class="ovl__box">
       <header class="ovl__bar">
         <button type="button" class="ovl__back" data-ovl-back hidden><Icon name="back" /><span>Terug</span></button>

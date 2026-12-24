@@ -1,5 +1,5 @@
 ---
-/* Startpagina — UW DAK IN 3D + DAKCALCULATOR (module 'INGBELG v6', Three.js, Shadow DOM).
+/* Startpagina — UW DAK IN 3D (module 'INGBELG v6', Three.js, Shadow DOM).
    Kant-en-klare bestanden in /public/ingbelg-roof/ (niet bundelen, niet bewerken).
    roof.js is 640 KB (gzip) en maakt de pagina traag als het meteen laadt (Lighthouse telefoon 88 → 64, LCP 3,2 → 8,9 s).
    Daarom laadt /js/roof-site.js de module pas na de eerste interactie. Tot dan (en zonder JS, en voor Google) staat hier
@@ -29,9 +29,8 @@ const steps = [
 <script is:inline defer src="/js/roof-site.js"></script>
 
 <style is:global>
-  /* Plaats vrijhouden tot de module er is, zodat de pagina niet verspringt (530svh = scène, rest = calculator). */
-  .roofmodel{display:block;--calc:2150px;min-height:calc(530svh + var(--calc));
-    background:linear-gradient(#1d2525,#1d2525) top/100% 530svh no-repeat,#fff}
+  /* Plaats vrijhouden tot de module er is, zodat de pagina niet verspringt (530svh = de scène; de calculator van de module staat uit). */
+  .roofmodel{display:block;min-height:530svh;background:#1d2525}
   .roofmodel[data-mounted]{min-height:0;background:none}
   .roofmodel__static{max-width:var(--container);margin:0 auto;padding:clamp(48px,7vw,96px) 22px;color:#e4e6e2}
   .roofmodel__static h2{color:#fff;font-size:clamp(34px,4.6vw,64px);margin-bottom:28px}
@@ -39,7 +38,5 @@ const steps = [
   .roofmodel__static h3{color:#fff;font-size:21px;margin-bottom:6px}
   .roofmodel__static p{margin:0}
   .roofmodel__static a{text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:850px){.roofmodel{--calc:2760px}}
-  @media (max-width:360px){.roofmodel{--calc:3000px}}
-  @media (prefers-reduced-motion:reduce){.roofmodel{min-height:calc(100svh + var(--calc));background-size:100% 100svh,auto}}
+  @media (prefers-reduced-motion:reduce){.roofmodel{min-height:100svh}}
 </style>

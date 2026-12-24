@@ -48,7 +48,9 @@
 
     var pj = $('script[data-prijzen]', dlg);
     if (pj) { try { prijzen = JSON.parse(pj.textContent); } catch (err) { prijzen = null; } }
-    if (dlg.getAttribute('data-prijs-actief') === '1') voorbeeld = false;
+    var stand = dlg.getAttribute('data-prijs-actief');
+    if (stand === '1') voorbeeld = false;
+    else if (stand === 'voorbeeld') voorbeeld = true;   /* testversie (Vercel preview) */
     else if (!voorbeeld) {
       prijzen = null;
       var item = $('[data-go="prijs"]', dlg);
