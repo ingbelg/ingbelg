@@ -1,0 +1,45 @@
+---
+/* Startpagina — UW DAK IN 3D + DAKCALCULATOR (module 'INGBELG v6', Three.js, Shadow DOM).
+   Kant-en-klare bestanden in /public/ingbelg-roof/ (niet bundelen, niet bewerken).
+   roof.js is 640 KB (gzip) en maakt de pagina traag als het meteen laadt (Lighthouse telefoon 88 → 64, LCP 3,2 → 8,9 s).
+   Daarom laadt /js/roof-site.js de module pas na de eerste interactie. Tot dan (en zonder JS, en voor Google) staat hier
+   gewone tekst; zodra de module start, verbergt de Shadow DOM die tekst vanzelf.
+   Terugdraaien: in index.astro opnieuw <RoofLayers /> gebruiken. */
+import facts from '../../data/site-facts.json';
+/* zelfde bevestigde teksten als RoofLayers.astro */
+const steps = [
+  ['Tot op de kepers', 'We vernieuwen uw dak tot op de kepers: de oude pannen of leien gaan eraf.'],
+  ['Een dampscherm', 'Eerst komt er een dampscherm op de kepers. Het houdt het vocht uit de woning weg van de isolatie.'],
+  ['PIR-isolatie, meestal 12 tot 16 cm', 'Zo haalt de nieuwe isolatie een Rd-waarde van minstens 4,5 m²K/W, de waarde voor de dakpremie.', '/dakisolatie', 'Meer over dakisolatie'],
+  ['Een nieuw onderdak', 'Over de isolatie komt een nieuw onderdak. Het beschermt de isolatie langs boven.'],
+  ['Sarkinglatten en panlatten', 'Op het onderdak komen sarkinglatten in de richting van de helling, en daarop de panlatten: de basis voor de dakbedekking.'],
+  ['Dakpannen of natuurleien', `Daarna is uw dak waterdicht en geïsoleerd, met ${facts.warrantyYears} jaar schriftelijke garantie.`, '/hellend-dak', 'Meer over hellend dak vernieuwen'],
+];
+---
+<ingbelg-roof id="dakopbouw" class="roofmodel" header-offset="88" contact-id="contact">
+  <div class="roofmodel__static">
+    <h2>Uw dak, laag per laag</h2>
+    <ol>
+      {steps.map(([title, text, href, label]) => (
+        <li><h3>{title}</h3><p>{text}{href && <Fragment>{' '}<a href={href}>{label}</a></Fragment>}</p></li>
+      ))}
+    </ol>
+  </div>
+</ingbelg-roof>
+<script is:inline defer src="/js/roof-site.js"></script>
+
+<style is:global>
+  /* Plaats vrijhouden tot de module er is, zodat de pagina niet verspringt (530svh = scène, rest = calculator). */
+  .roofmodel{display:block;--calc:2150px;min-height:calc(530svh + var(--calc));
+    background:linear-gradient(#1d2525,#1d2525) top/100% 530svh no-repeat,#fff}
+  .roofmodel[data-mounted]{min-height:0;background:none}
+  .roofmodel__static{max-width:var(--container);margin:0 auto;padding:clamp(48px,7vw,96px) 22px;color:#e4e6e2}
+  .roofmodel__static h2{color:#fff;font-size:clamp(34px,4.6vw,64px);margin-bottom:28px}
+  .roofmodel__static ol{margin:0;padding:0;list-style:none;display:grid;gap:20px;max-width:62ch}
+  .roofmodel__static h3{color:#fff;font-size:21px;margin-bottom:6px}
+  .roofmodel__static p{margin:0}
+  .roofmodel__static a{text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:850px){.roofmodel{--calc:2760px}}
+  @media (max-width:360px){.roofmodel{--calc:3000px}}
+  @media (prefers-reduced-motion:reduce){.roofmodel{min-height:calc(100svh + var(--calc));background-size:100% 100svh,auto}}
+</style>
