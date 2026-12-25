@@ -114,6 +114,15 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    id: 'leien-dak',
+    tag: 'Hellend dak · leien',
+    title: 'Een leien dak met zonnepanelen',
+    text: 'Een schilddak in leien, met zonnepanelen op één dakvlak en een klein plat dak met lichtkoepel achteraan.',
+    soorten: ['hellend'],
+    service: { href: '/hellend-dak', label: 'Meer over hellende daken' },
+    photo: { src: '/assets/work/work-01.webp', w: 1600, h: 900, alt: 'Luchtfoto van een woning met een leien dak, zonnepanelen op één dakvlak en een plat dak met lichtkoepel' },
+  },
+  {
     id: 'plat-dak-epdm',
     tag: 'Plat dak · EPDM',
     title: 'Plat dak in EPDM',
