@@ -22,7 +22,7 @@ const PAGES: [string, string][] = [
   ['/renovatieverplichting-epc', '2026-11-16'],
   ['/btw-dakwerken', '2026-10-17'],
   ['/handig-om-te-weten', '2026-10-04'],
-  ['/realisaties', '2026-12-13'],
+  ['/realisaties', '2026-12-26'],
 ];
 
 export const GET: APIRoute = ({ site }) => {

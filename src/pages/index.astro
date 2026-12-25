@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Lightbox from '../components/site/Lightbox.astro';
 import Topbar from '../components/site/Topbar.astro';
 import SiteHeader from '../components/site/SiteHeader.astro';
 import SiteFooter from '../components/site/SiteFooter.astro';
@@ -110,12 +111,6 @@ import Icon from '../components/site/Icon.astro';
 </div>
 
 {/* Lightbox */}
-<div class="lb" id="lightbox" aria-hidden="true">
-  <button class="lb__close" id="lbClose" aria-label="Sluiten">&times;</button>
-  <button class="lb__nav lb__nav--prev" id="lbPrev" aria-label="Vorige">&#8249;</button>
-  <img class="lb__img" id="lbImg" alt="">
-  <button class="lb__nav lb__nav--next" id="lbNext" aria-label="Volgende">&#8250;</button>
-  <div class="lb__counter" id="lbCount"></div>
-</div>
+<Lightbox />
 
 </Layout>

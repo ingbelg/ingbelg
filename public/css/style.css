@@ -1314,3 +1314,31 @@ html.ovl-open{overflow:hidden}
   .oprijs__rows li{flex-direction:column;gap:2px}
 }
 .ovl__voorbeeld{margin:-6px 0 18px;padding:10px 14px;border-radius:10px;background:#FFF4D6;border:1.5px solid #F0C24B;font-size:14px;color:var(--ink)}
+
+/* ===== /realisaties: filterknoppen, fotomozaïek, vergroten ===== */
+.wfilter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:clamp(28px,4vw,48px)}
+.wfilter[hidden],.project[hidden]{display:none}
+.wfilter__btn{min-height:44px;padding:8px 18px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:700 16px/1.2 var(--font-body);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.wfilter__btn span{margin-left:4px;font-weight:600;color:var(--slate)}
+.wfilter__btn:hover{border-color:var(--ink)}
+.wfilter__btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.wfilter__btn[aria-pressed="true"] span{color:rgba(255,255,255,.75)}
+.wfilter + .project,.project.is-eerste{border-top:0;padding-top:0}
+.mozaiek{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mozaiek--5 li:first-child{grid-column:span 2;grid-row:span 2}
+.mozaiek--3{grid-template-columns:repeat(3,1fr)}
+.mozaiek__foto,.project__foto,.werf__zoom{display:block;position:relative;width:100%;padding:0;border:0;background:var(--soft);cursor:zoom-in;overflow:hidden;border-radius:14px;font:inherit;text-align:left}
+.mozaiek__foto{height:100%}
+.mozaiek__foto img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover;transition:transform .6s var(--ease-out)}
+.mozaiek__txt{position:absolute;inset:auto 0 0;padding:38px 14px 12px;background:linear-gradient(transparent,rgba(8,10,14,.82));color:#fff;font-size:15px;font-weight:600;line-height:1.3}
+.mozaiek--5 li:first-child .mozaiek__txt{padding:60px 20px 18px;font-size:18px}
+.project__foto{border-radius:var(--r-lg)}
+.project__foto img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;transition:transform .6s var(--ease-out)}
+.mozaiek__foto:hover img,.project__foto:hover img{transform:scale(1.03)}
+.mozaiek__foto:focus-visible,.project__foto:focus-visible,.werf__zoom:focus-visible,.wfilter__btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (max-width:900px){
+  .mozaiek,.mozaiek--3{grid-template-columns:repeat(2,1fr);gap:10px}
+  .mozaiek--3 li:first-child{grid-column:span 2}
+}
+@media (max-width:420px){.mozaiek__txt{padding:30px 10px 9px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.mozaiek__foto img,.project__foto img{transition:none}.mozaiek__foto:hover img,.project__foto:hover img{transform:none}}
