@@ -1,8 +1,8 @@
 {
   "_uitleg": "Richtprijzen voor 'Wat kost mijn dak?' in het offertevenster (OfferteModal.astro + public/js/offerte.js). Bedragen per m², excl. btw, [van, tot]. 'actief': false = niet zichtbaar op de site (wel in npm run dev). Enkel op true zetten met bedragen die Magomed heeft bevestigd; 'nagekeken' = datum van die bevestiging.",
-  "actief": false,
-  "nagekeken": null,
-  "_bron": "VOORLOPIG (20.12.2026), nog niet bevestigd: 'van' met isolatie = kern van twee echte INGBELG-offertes 2026 (hellend Zele 84 m² 14 cm PIR: 218; plat aanbouw 65 m²: 180, zie calculator.js). 'zonder isolatie' = dat min de PIR-laag (65/m²). 'tot' = +25 %. Asbest: marktprijs 2026, geen eigen offerte.",
+  "actief": true,
+  "nagekeken": "2026-12-25",
+  "_bron": "Startprijzen, bevestigd door INGBELG op 25.12.2026. Nieuwe bedragen: hier aanpassen + nieuwe datum in 'nagekeken'.",
   "btw": 0.06,
   "isolatie": "14 cm PIR",
   "asbestM2": [25, 35],

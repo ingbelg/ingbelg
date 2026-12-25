@@ -16,6 +16,8 @@ import PremieCalc from './PremieCalc.astro';
 
 const prijsActief = prijzen.actief || import.meta.env.DEV;
 const prijsTypes = Object.entries(prijzen.types);
+/* Interne notities (sleutels met _) horen niet in de broncode van de pagina. */
+const prijzenPubliek = Object.fromEntries(Object.entries(prijzen).filter(([k]) => !k.startsWith('_')));
 const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}`;
 const hours = facts.openingHours.map((s) => `${s.label} ${s.opens}–${s.closes}`).join(' · ');
 
@@ -254,7 +256,7 @@ const VRAGEN = {
         {/* ---------- Richtprijs (na het versturen) ---------- */}
         {(
           <section class="ovl__view oprijs" data-view="prijsresultaat" hidden>
-            <script type="application/json" data-prijzen set:html={JSON.stringify(prijzen)} />
+            <script type="application/json" data-prijzen set:html={JSON.stringify(prijzenPubliek)} />
             <p class="ovl__lbl">Uw richtprijs</p>
             <h2 class="ovl__title" data-prijs-title>Uw dak</h2>
             <p class="oprijs__bedrag" data-prijs-bedrag></p>
