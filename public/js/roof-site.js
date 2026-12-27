@@ -9,7 +9,7 @@
 (function () {
   var roof = document.querySelector('ingbelg-roof');
   if (!roof) return;
-  var files = ['/ingbelg-roof/bridge-v6.js?v=6', '/ingbelg-roof/roof.js?v=6'];
+  var files = ['/ingbelg-roof/bridge-v6.js?v=6', '/ingbelg-roof/roof.js?v=7'];
   var events = ['scroll', 'pointermove', 'pointerdown', 'touchstart', 'keydown'];
   var started = false, target = null, targetAt = 0;
 
