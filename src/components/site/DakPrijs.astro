@@ -1,6 +1,6 @@
 ---
-/* "WAT KOST UW DAK?" — de prijscalculator (logica: public/js/dakprijs.js). Staat op de startpagina (home/RoofPrice.astro)
-   en in het offertevenster (OfferteModal.astro): één en hetzelfde onderdeel.
+/* "WAT KOST UW DAK?" — de prijscalculator (logica: public/js/dakprijs.js). Staat enkel in het offertevenster
+   (OfferteModal.astro), op alle pagina's; de knop "Bereken uw prijs" in de 3D-opbouw opent datzelfde venster.
    Vormgeving (genummerde stappen, daktekeningen, pannen, kaart met het totaal) naar het ontwerp uit de 3D-demo.
    Bedragen: enkel src/data/richtprijzen.json. Vorm, kleur, extra's en toegang veranderen de richtprijs NIET (daar zijn
    geen bevestigde bedragen voor); ze gaan mee met de aanvraag. De prijs verschijnt pas na de contactgegevens. */
@@ -8,9 +8,7 @@ import facts from '../../data/site-facts.json';
 import prijzen from '../../data/richtprijzen.json';
 import Icon from './Icon.astro';
 
-interface Props { plaats: 'pagina' | 'venster'; in3d?: boolean }
-const { plaats, in3d = false } = Astro.props;
-const n = (naam: string) => `${plaats}-${naam}`;
+const n = (naam: string) => `dp-${naam}`;
 const types = Object.entries(prijzen.types);
 
 const VORMEN = [
@@ -33,7 +31,7 @@ const EXTRAS = [
 const ASBEST = [['Nee', 'Nee'], ['Weet ik niet', 'Weet ik niet'], ['Ja, vermoedelijk', 'Ja, vermoedelijk']];
 const rijen = [2, 1, 0], kolommen = [0, 1, 2, 3, 4];
 ---
-<form class="dp" data-dakprijs={plaats} novalidate>
+<form class="dp" data-dakprijs novalidate>
   <div class="dp__form">
     <section class="dp__step">
       <h3 class="dp__h">Uw dak</h3>
@@ -128,7 +126,7 @@ const rijen = [2, 1, 0], kolommen = [0, 1, 2, 3, 4];
         <p class="dp__fine">Laat hierna uw naam en nummer achter: uw prijs verschijnt meteen. Gratis en vrijblijvend.</p>
       </div>
       <p class="dp__sent" data-dp-klaar hidden><strong>Uw aanvraag is binnen.</strong> We bellen u binnen {facts.callbackWorkdays} werkdag. Wijzigt u hier nog iets, zeg het ons dan aan de telefoon.</p>
-      {in3d && <a class="dp__3d" href="#dakopbouw" data-dp-3d data-dp-hellend>Bekijk deze kleur in 3D <span aria-hidden="true">↑</span></a>}
+      <a class="dp__3d" href="/#dakopbouw" data-dp-3d data-dp-hellend>Bekijk deze kleur in 3D <span aria-hidden="true">↗</span></a>
       <p class="dp__fine">Een richtprijs, geen offerte. Niet inbegrepen: {prijzen.nietInbegrepen}.</p>
     </div>
   </div>

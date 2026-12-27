@@ -1,7 +1,7 @@
 /* INGBELG — "Wat kost uw dak?" (markup: src/components/site/DakPrijs.astro).
-   Zelfde onderdeel op de startpagina en in het offertevenster. Rekent met richtprijzen.json (staat in het venster).
+   Staat in het offertevenster; offerte.js start het. Rekent met richtprijzen.json (staat in het venster).
    De prijs is pas zichtbaar na de contactgegevens: 'submit' geeft de antwoorden door aan offerte.js; na het verzenden
-   roept die ontgrendel() op en rekent elke kaart op de pagina live mee. Er wordt niets op het toestel bewaard. */
+   roept die ontgrendel() op en rekent de kaart live mee. Er wordt niets op het toestel bewaard. */
 (function () {
   'use strict';
   var $ = function (s, c) { return c.querySelector(s); };
@@ -104,7 +104,7 @@
     root.addEventListener('input', function (e) {
       if (!begonnen) {
         begonnen = true;
-        if (window.ingbelgTrack) window.ingbelgTrack('dakprijs_start', { plaats: root.getAttribute('data-dakprijs') });
+        if (window.ingbelgTrack) window.ingbelgTrack('dakprijs_start', { pagina: location.pathname });
       }
       if (e.target === range) { zetM2(+range.value); num.value = m2; }
       if (e.target === num) {
@@ -131,15 +131,18 @@
       if (!open && opts.onKlaar) opts.onKlaar(waarden());
     });
 
-    /* Naar de 3D-module (enkel startpagina): zelfde kleur op het 3D-dak, laatste stap in beeld. */
+    /* Naar de 3D-module (enkel startpagina): venster dicht, zelfde kleur op het 3D-dak, laatste stap in beeld. */
     var link3d = $('[data-dp-3d]', root), dak = document.querySelector('ingbelg-roof');
     if (link3d && !dak) link3d.remove();
     else if (link3d) link3d.addEventListener('click', function (e) {
       var s = dak.shadowRoot, i = $('[data-dp="kleur"]:checked', root).getAttribute('data-index');
       var pan = s && s.querySelector('#dtiles [data-idx="' + i + '"]'), kijk = s && s.getElementById('dpreview');
-      if (!pan || !kijk) return;              /* module nog niet geladen: gewone link */
       e.preventDefault();
-      pan.click(); kijk.click();
+      window.ingbelgOfferte.close();
+      /* even wachten: het sluiten gaat één stap terug in de geschiedenis en herstelt de scrollpositie */
+      setTimeout(function () {
+        if (pan && kijk) { pan.click(); kijk.click(); } else dak.scrollIntoView();
+      }, 200);
     });
 
     var api = {
@@ -156,12 +159,4 @@
     init: init, bereken: bereken, span: span, premieTekst: premieTekst,
     ontgrendel: function () { open = true; instanties.forEach(function (i) { i.toon(); }); }
   };
-
-  var pagina = document.querySelector('form[data-dakprijs="pagina"]');
-  if (pagina) init(pagina, {
-    onKlaar: function (a) {
-      if (window.ingbelgOfferte && window.HTMLDialogElement) window.ingbelgOfferte.open('prijs', { dak: a });
-      else document.getElementById('contact').scrollIntoView();
-    }
-  });
 })();

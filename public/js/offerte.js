@@ -37,7 +37,7 @@
   var flow = FLOWS.hellend, step = 0, answers = {};
   var premieSummary = '';
   var pushed = false;
-  var vanPagina = false;
+  var rekentool = null; /* dakprijs.js */
 
   /* ---------- Opbouw (bij de eerste keer openen) ---------- */
   var build = function () {
@@ -95,7 +95,7 @@
       b.addEventListener('click', function () { pick(b.getAttribute('data-pick'), b.getAttribute('data-value'), b); });
     });
     var dak = window.ingbelgDakprijs;
-    if (dak) dak.init($('form[data-dakprijs]', dlg), { onKlaar: function (a) { zetDak(a); step = 1; renderStep(); } });
+    if (dak) rekentool = dak.init($('form[data-dakprijs]', dlg), { onKlaar: function (a) { zetDak(a); step = 1; renderStep(); } });
     var range = $('[data-oq-range]', dlg), out = $('[data-oq-m2]', dlg);
     var m2Label = function () { return '± ' + range.value + (range.value === range.max ? '+' : '') + ' m²'; };
     range.addEventListener('input', function () { out.textContent = m2Label(); });
@@ -110,6 +110,7 @@
     view = name;
     $$('.ovl__view', dlg).forEach(function (v) { v.hidden = v.getAttribute('data-view') !== name; });
     backBtn.hidden = !history_.length || name === 'klaar';
+    dlg.classList.remove('ovl--breed');
     if (name === 'bel') $('[data-bel-premie]', dlg).hidden = !premieSummary;
     if (name === 'quiz') renderStep();
     body.scrollTop = 0;
@@ -119,7 +120,6 @@
   };
 
   var back = function () {
-    if (vanPagina && view === 'quiz') { close(); return; }
     if (view === 'quiz' && step > 0) { step--; renderStep(); return; }
     var prev = history_.pop();
     if (!prev) { show('menu'); return; }
@@ -166,6 +166,7 @@
     $('[data-oq-count]', dlg).textContent = total ? 'Stap ' + (step + 1) + ' van ' + total : 'Stap 1';
     $('[data-oq-bar]', dlg).style.width = (total ? Math.round(((step + 1) / total) * 100) : 12) + '%';
     var isPrijs = answers.kind === 'prijs';
+    dlg.classList.toggle('ovl--breed', name === 'prijs'); /* rekentool: keuzes links, kaart rechts */
     if (name === 'grootte') {
       $('[data-oq-grootte-title]', dlg).textContent = answers.kind === 'gevel' ? 'Hoe groot is de gevel ongeveer?' : 'Hoe groot is het dak ongeveer?';
     }
@@ -309,16 +310,14 @@
   var open = function (start, opts) {
     if (!dlg) build();
     opts = opts || {};
-    history_ = []; vanPagina = false;
+    history_ = [];
     var first = start || 'menu';
     if (first === 'prijs' && !prijzen) first = 'menu'; /* prijzen nog niet actief */
     if (first !== 'menu') history_.push({ view: 'menu', step: 0 });
     if (first === 'quiz' || first === 'menu') startQuiz(opts.service);
     if (first === 'prijs') {
       startPrijs();
-      /* Vanaf de rekentool op de pagina zelf: meteen naar de gegevens, 'Terug' sluit het venster. */
-      vanPagina = !!opts.dak;
-      if (vanPagina) { zetDak(opts.dak); step = 1; history_ = []; }
+      if (rekentool && opts.kleur) rekentool.zetKleur(opts.kleur); /* pannenkleur uit de 3D-opbouw */
       first = 'quiz';
     }
     show(first);
