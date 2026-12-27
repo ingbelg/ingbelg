@@ -3,8 +3,8 @@
    2. Schuift de onderkant van het 3D-beeld boven de vaste balk 'Bellen / WhatsApp / Plaatsbezoek' op de telefoon.
    3. Zonder videoversnelling (software-WebGL) bevriest de scène de pagina seconden lang: dan meteen de platte
       doorsnede van de module.
-   4. De calculator van de module (demoprijzen) staat uit: 'Bereken uw prijs' opent ons eigen venster 'Wat kost mijn dak?'
-      (offerte.js). Zolang die prijzen niet actief zijn, is het 'Gratis plaatsbezoek' met het gewone keuzemenu.
+   4. De calculator van de module (demoprijzen) staat uit: 'Bereken uw prijs' gaat naar onze eigen rekentool eronder
+      (home/RoofPrice.astro, dakprijs.js) en neemt de gekozen pannenkleur mee. Zolang die prijzen niet actief zijn, is het 'Gratis plaatsbezoek' met het gewone keuzemenu.
    5. Houdt de pagina op haar plaats als de module start (menu-klik onderweg, of bezoeker al voorbij het blok). */
 (function () {
   var roof = document.querySelector('ingbelg-roof');
@@ -72,6 +72,13 @@
       a.setAttribute('href', '#contact');
       a.onclick = function (e) {
         e.preventDefault();
+        var sectie = document.getElementById('dakprijs'), form = sectie && sectie.querySelector('form[data-dakprijs]');
+        if (form && form.__dp) {                    // rekentool onder het 3D-dak: kleur van de pannen gaat mee
+          var pan = shadow.querySelector('#dtiles [aria-pressed="true"]');
+          if (pan) form.__dp.zetKleur(pan.getAttribute('data-idx'));
+          sectie.scrollIntoView();
+          return;
+        }
         if (window.ingbelgOfferte && window.HTMLDialogElement) window.ingbelgOfferte.open(prijs ? 'prijs' : 'menu');
         else document.getElementById('contact').scrollIntoView();
       };

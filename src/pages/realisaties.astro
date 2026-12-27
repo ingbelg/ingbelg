@@ -8,7 +8,8 @@ import SiteFooter from '../components/site/SiteFooter.astro';
 import ContactSection from '../components/site/ContactSection.astro';
 import BaSlider from '../components/site/BaSlider.astro';
 import Icon from '../components/site/Icon.astro';
-import { PROJECTS } from '../data/projects';
+import Lightbox from '../components/site/Lightbox.astro';
+import { PROJECTS, SOORTEN } from '../data/projects';
 import { FOOTER_SERVICES_LANDING } from '../data/navigation';
 import facts from '../data/site-facts.json';
 
@@ -16,6 +17,9 @@ export const prerender = true;
 
 const title = 'Realisaties: onze daken voor en na | INGBELG';
 const description = `Echte werven van INGBELG, dakwerker uit ${facts.address.city}: sleep over de foto's en zie het dak voor en na, of volg een werf stap voor stap.`;
+const filters = Object.entries(SOORTEN)
+  .map(([id, label]) => ({ id, label, n: PROJECTS.filter((p) => (p.soorten as string[]).includes(id)).length }))
+  .filter((f) => f.n > 0);
 const siteUrl = (Astro.site ?? new URL(facts.siteUrl)).origin;
 const pageUrl = `${siteUrl}/realisaties`;
 const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURIComponent('Hallo INGBELG, hierbij een foto van mijn dak. Mijn gemeente: ')}`;
@@ -47,7 +51,7 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
       <span class="h1-main">Onze daken, voor en na</span>
       <span class="h1-sub">Echte werven van onze eigen ploeg</span>
     </h1>
-    <p class="hero__lead">Sleep over de foto's en zie hoe het dak eruitzag voor we begonnen, en hoe we het achterlieten. Geen stockfoto's: alles komt van onze werven.</p>
+    <p class="hero__lead">Bekijk onze laatste werven van bovenaf, volg een dak stap voor stap, of sleep over de foto's en zie het verschil tussen voor en na. Geen stockfoto's: alles komt van onze werven.</p>
     <div class="hero__cta">
       <a class="btn btn--primary btn--lg" href="#contact" data-offerte><span>Vraag een gratis plaatsbezoek</span></a>
       <a class="btn btn--glass btn--lg" href={`tel:${facts.phoneE164}`}><span>{facts.phone}</span></a>
@@ -58,8 +62,15 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
 
 <section class="section">
   <div class="container">
+    <div class="wfilter" role="group" aria-label="Toon enkel dit soort werk" data-wfilter hidden>
+      <button type="button" class="wfilter__btn" data-soort="" aria-pressed="true">Alles <span>{PROJECTS.length}</span></button>
+      {filters.map((f) => (
+        <button type="button" class="wfilter__btn" data-soort={f.id} aria-pressed="false">{f.label} <span>{f.n}</span></button>
+      ))}
+    </div>
+
     {PROJECTS.map((p) => (
-      <article class={`project reveal${p.photos ? ' project--werf' : ''}`} id={p.id}>
+      <article class={`project reveal${p.photos || p.mozaiek ? ' project--werf' : ''}`} id={p.id} data-soorten={p.soorten.join(' ')}>
         <div class="project__body">
           <p class="project__tag">{p.tag}{p.place && <> &middot; {p.place}</>}</p>
           <h2 class="project__title">{p.title}</h2>
@@ -74,12 +85,33 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
             <BaSlider voor={p.ba.voor} na={p.ba.na} />
           </div>
         )}
+        {p.photo && (
+          <div class="project__media" data-lb-groep>
+            <button type="button" class="project__foto" data-lb aria-label={`Vergroot foto: ${p.title}`}>
+              <img src={p.photo.src} alt={p.photo.alt} width={p.photo.w} height={p.photo.h} loading="lazy" decoding="async">
+            </button>
+          </div>
+        )}
+        {p.mozaiek && (
+          <ul class={`mozaiek mozaiek--${p.mozaiek.length}`} data-lb-groep>
+            {p.mozaiek.map((ph, i) => (
+              <li>
+                <button type="button" class="mozaiek__foto" data-lb aria-label={`Vergroot foto: ${ph.caption}`}>
+                  <img src={ph.src} srcset={ph.srcset} sizes={i === 0 || p.mozaiek!.length === 3 ? '(max-width:900px) 92vw, 600px' : '(max-width:900px) 46vw, 290px'} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async">
+                  <span class="mozaiek__txt">{ph.caption}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         {p.photos && (
-          <ol class="werf__grid project__photos">
+          <ol class="werf__grid project__photos" data-lb-groep>
             {p.photos.map((ph, i) => (
               <li class="werf__item">
                 <figure>
-                  <img src={ph.src} srcset={ph.srcset} sizes="(max-width:700px) 50vw, 25vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async">
+                  <button type="button" class="werf__zoom" data-lb aria-label={`Vergroot foto ${i + 1}: ${ph.caption}`}>
+                    <img src={ph.src} srcset={ph.srcset} sizes="(max-width:700px) 50vw, 25vw" alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" decoding="async">
+                  </button>
                   <figcaption><span class="werf__nr">{i + 1}</span>{ph.caption}</figcaption>
                 </figure>
               </li>
@@ -129,5 +161,28 @@ const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}?text=${encodeURICo
   <a href={`https://wa.me/${facts.phoneE164.replace('+', '')}`} target="_blank" rel="noopener"><Icon name="whatsapp" decorative={false} />WhatsApp</a>
   <a class="mobilebar__cta" href="#contact" data-offerte>Plaatsbezoek</a>
 </div>
+
+<Lightbox />
+
+<script is:inline>
+  /* Filterknoppen (zonder JS verborgen: dan staan gewoon alle werven onder elkaar). */
+  (function () {
+    var bar = document.querySelector('[data-wfilter]');
+    if (!bar) return;
+    var btns = bar.querySelectorAll('[data-soort]'), items = document.querySelectorAll('[data-soorten]');
+    bar.hidden = false;
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-soort]');
+      if (!b) return;
+      var soort = b.getAttribute('data-soort'), first = true;
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      items.forEach(function (p) {
+        p.hidden = !!soort && p.getAttribute('data-soorten').split(' ').indexOf(soort) < 0;
+        p.classList.toggle('is-eerste', !p.hidden && first);
+        if (!p.hidden) { first = false; p.classList.add('is-in'); }
+      });
+    });
+  })();
+</script>
 
 </Layout>

@@ -189,6 +189,7 @@
   /* ---------- Lightbox ---------- */
   if (document.getElementById('lightbox')) {
   var figures = $$('#gallery .gal');
+  var opener = null;
   var lb = $('#lightbox'), lbImg = $('#lbImg'), lbCount = $('#lbCount');
   var idx = 0;
 
@@ -209,10 +210,20 @@
     lb.classList.remove('is-open');
     lb.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (opener) { opener.focus(); opener = null; }
   };
 
   figures.forEach(function (f, i) {
     f.addEventListener('click', function () { openLb(i); });
+  });
+  /* Knoppen met data-lb (pagina /realisaties): bladeren binnen dezelfde werf. */
+  $$('[data-lb]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      figures = $$('[data-lb]', b.closest('[data-lb-groep]') || document);
+      openLb(figures.indexOf(b));
+      opener = b;
+      $('#lbClose').focus();
+    });
   });
   $('#lbClose').addEventListener('click', closeLb);
   $('#lbPrev').addEventListener('click', function (e) { e.stopPropagation(); show(idx - 1); });

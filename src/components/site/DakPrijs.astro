@@ -1,0 +1,135 @@
+---
+/* "WAT KOST UW DAK?" — de prijscalculator (logica: public/js/dakprijs.js). Staat op de startpagina (home/RoofPrice.astro)
+   en in het offertevenster (OfferteModal.astro): één en hetzelfde onderdeel.
+   Vormgeving (genummerde stappen, daktekeningen, pannen, kaart met het totaal) naar het ontwerp uit de 3D-demo.
+   Bedragen: enkel src/data/richtprijzen.json. Vorm, kleur, extra's en toegang veranderen de richtprijs NIET (daar zijn
+   geen bevestigde bedragen voor); ze gaan mee met de aanvraag. De prijs verschijnt pas na de contactgegevens. */
+import facts from '../../data/site-facts.json';
+import prijzen from '../../data/richtprijzen.json';
+import Icon from './Icon.astro';
+
+interface Props { plaats: 'pagina' | 'venster'; in3d?: boolean }
+const { plaats, in3d = false } = Astro.props;
+const n = (naam: string) => `${plaats}-${naam}`;
+const types = Object.entries(prijzen.types);
+
+const VORMEN = [
+  { id: 'Zadeldak', dak: 'M5 33 27 5 78 11 100 26 75 40Z', vlak: 'M5 33 27 5 78 11 75 40Z' },
+  { id: 'Schilddak', dak: 'M5 33 27 17 42 6 76 10 100 26 75 41Z', vlak: 'M5 33 42 6 76 10 75 41Z' },
+  { id: 'Samengesteld dak', dak: 'M5 33 27 5 78 11 100 26 75 40Z', vlak: 'M5 33 27 5 78 11 75 40Z', uitbouw: true },
+];
+/* zelfde volgorde als de pannen in de 3D-module: de knop "Bekijk in 3D" neemt de kleur mee */
+const KLEUREN = [
+  { id: 'Mat zwart', kleur: '#343337' },
+  { id: 'Natuurrood', kleur: '#b85432' },
+  { id: 'Antraciet', kleur: '#555967' },
+  { id: 'Grijs', kleur: '#777976' },
+];
+const EXTRAS = [
+  { id: 'dakramen', label: 'Dakramen', een: 'dakraam', meer: 'dakramen' },
+  { id: 'dakkapellen', label: 'Dakkapellen', een: 'dakkapel', meer: 'dakkapellen' },
+  { id: 'schoorstenen', label: 'Schoorstenen', een: 'schoorsteen', meer: 'schoorstenen' },
+];
+const ASBEST = [['Nee', 'Nee'], ['Weet ik niet', 'Weet ik niet'], ['Ja, vermoedelijk', 'Ja, vermoedelijk']];
+const rijen = [2, 1, 0], kolommen = [0, 1, 2, 3, 4];
+---
+<form class="dp" data-dakprijs={plaats} novalidate>
+  <div class="dp__form">
+    <section class="dp__step">
+      <h3 class="dp__h">Uw dak</h3>
+      <div class="dp__seg" role="radiogroup" aria-label="Type dak">
+        {types.map(([id, t], i) => (
+          <label><input type="radio" name={n('type')} value={id} data-dp="type" checked={i === 0}><span>{t.label}</span></label>
+        ))}
+      </div>
+      <p class="dp__lbl">Isoleren we meteen mee?</p>
+      <div class="dp__seg" role="radiogroup" aria-label="Isolatie">
+        <label><input type="radio" name={n('iso')} value="ja" data-dp="iso" checked><span>Ja, met {prijzen.isolatie}</span></label>
+        <label><input type="radio" name={n('iso')} value="nee" data-dp="iso"><span>Nee, zonder isolatie</span></label>
+      </div>
+      <p class="dp__hint">Met isolatie kunt u een dakpremie krijgen, en uw zolder blijft warm.</p>
+    </section>
+
+    <section class="dp__step">
+      <h3 class="dp__h"><span data-dp-hellend>Vorm en oppervlakte</span><span data-dp-plat hidden>Oppervlakte</span></h3>
+      <div class="dp__tiles dp__tiles--3" role="radiogroup" aria-label="Vorm van het dak" data-dp-hellend>
+        {VORMEN.map((v, i) => (
+          <label class="dp__tile">
+            <input type="radio" name={n('vorm')} value={v.id} data-dp="vorm" checked={i === 0}>
+            <span class="dp__box">
+              <svg viewBox="0 0 104 61" aria-hidden="true"><g fill="#E1E4E9" stroke="#3A424D" stroke-width="1.4" stroke-linejoin="round">
+                <path d="M9 33 32 18 95 26 95 40 72 54 9 46Z" fill="#fff" /><path d={v.dak} /><path d={v.vlak} fill="#B4BAC3" /><path d="M75 41V53M75 41 78 11" fill="none" />
+                {v.uitbouw && <Fragment><path d="M17 49 17 39 34 20 52 41 52 55Z" fill="#fff" /><path d="M34 20 51 9 69 29 52 41Z" fill="#B4BAC3" /><path d="M52 41 69 29 69 43 52 55Z" /></Fragment>}
+              </g></svg>
+              <b>{v.id}</b>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p class="dp__lbl" id={n('m2lbl')}>Totale oppervlakte van het dak</p>
+      <div class="dp__m2">
+        <input class="dp__range" type="range" min="10" max="300" step="5" value={prijzen.types.hellend.gemiddeldM2} aria-labelledby={n('m2lbl')} data-dp-range>
+        <span class="dp__num"><input type="number" inputmode="numeric" min="10" max="600" step="1" value={prijzen.types.hellend.gemiddeldM2} aria-labelledby={n('m2lbl')} data-dp-num><i>m²</i></span>
+      </div>
+      <p class="dp__hint"><span data-dp-gemiddeld>We starten met een gemiddeld dak. Kent u uw oppervlakte, pas ze dan aan. </span><span data-dp-hellend>Tel alle schuine vlakken samen, niet de vloeroppervlakte. </span>We meten alles op tijdens het plaatsbezoek.</p>
+    </section>
+
+    <section class="dp__step" data-dp-hellend>
+      <h3 class="dp__h">Kleur van de dakpannen</h3>
+      <div class="dp__tiles dp__tiles--4" role="radiogroup" aria-label="Kleur van de dakpannen">
+        {KLEUREN.map((k, i) => (
+          <label class="dp__tile">
+            <input type="radio" name={n('kleur')} value={k.id} data-dp="kleur" data-index={i} checked={i === 0}>
+            <span class="dp__box">
+              <svg viewBox="16 2 126 72" aria-hidden="true">
+                <defs>
+                  <linearGradient id={n(`pan${i}`)}><stop stop-color="#000" stop-opacity=".46" /><stop offset=".23" stop-color="#fff" stop-opacity=".29" /><stop offset=".53" stop-color="#fff" stop-opacity=".02" /><stop offset="1" stop-opacity=".33" /></linearGradient>
+                  <g id={n(`p${i}`)}><path d="M0 5 Q6 -2 12 3 T21 4V26Q16 29 11 25T0 26Z" fill={k.kleur} stroke="#0006" /><path d="M0 5 Q6 -2 12 3 T21 4V23Q16 27 11 23T0 24Z" fill={`url(#${n(`pan${i}`)})`} /></g>
+                </defs>
+                <g transform="translate(40 5) skewX(-19)">{rijen.map((r) => kolommen.map((c) => <use href={`#${n(`p${i}`)}`} x={c * 21} y={r * 20} />))}</g>
+              </svg>
+              <b>{k.id}</b>
+            </span>
+          </label>
+        ))}
+      </div>
+      <p class="dp__hint">Het model kiest u later samen met ons.</p>
+    </section>
+
+    <section class="dp__step">
+      <h3 class="dp__h">Asbest en extra's</h3>
+      <p class="dp__lbl dp__lbl--first">Zit er asbest in het dak?</p>
+      <div class="dp__seg dp__seg--3" role="radiogroup" aria-label="Asbest">
+        {ASBEST.map(([value, label]) => (
+          <label><input type="radio" name={n('asbest')} value={value} data-dp="asbest" checked={value === 'Weet ik niet'}><span>{label}</span></label>
+        ))}
+      </div>
+      <p class="dp__lbl">Wat staat er op uw dak?</p>
+      {EXTRAS.map((x) => (
+        <div class="dp__extra" data-dp-extra={x.id} data-een={x.een} data-meer={x.meer}>
+          <span>{x.label}</span>
+          <span class="dp__stepper"><button type="button" data-d="-1" aria-label={`${x.label}: één minder`} disabled>−</button><output aria-live="polite">0</output><button type="button" data-d="1" aria-label={`${x.label}: één meer`}>+</button></span>
+        </div>
+      ))}
+      <label class="dp__check"><input type="checkbox" data-dp-toegang><span>Smalle straat of moeilijk bereikbaar</span></label>
+      <p class="dp__hint">Extra's zitten niet in de richtprijs. We nemen ze mee naar het plaatsbezoek en rekenen ze in uw offerte.</p>
+    </section>
+  </div>
+
+  <div class="dp__side">
+    <div class="dp__card" data-dp-card>
+      <p class="dp__cardlbl">Uw richtprijs</p>
+      <p class="dp__bedrag" data-dp-bedrag><span aria-hidden="true">€ <i></i> – € <i></i></span></p>
+      <p class="dp__meta" data-dp-meta></p>
+      <ul class="dp__rows" data-dp-rows aria-live="polite"></ul>
+      <p class="dp__premie" data-dp-premie hidden></p>
+      <div data-dp-slot>
+        <button class="btn btn--primary btn--block" type="submit"><span>Toon mijn richtprijs</span><Icon name="arrow" /></button>
+        <p class="dp__fine">Laat hierna uw naam en nummer achter: uw prijs verschijnt meteen. Gratis en vrijblijvend.</p>
+      </div>
+      <p class="dp__sent" data-dp-klaar hidden><strong>Uw aanvraag is binnen.</strong> We bellen u binnen {facts.callbackWorkdays} werkdag. Wijzigt u hier nog iets, zeg het ons dan aan de telefoon.</p>
+      {in3d && <a class="dp__3d" href="#dakopbouw" data-dp-3d data-dp-hellend>Bekijk deze kleur in 3D <span aria-hidden="true">↑</span></a>}
+      <p class="dp__fine">Een richtprijs, geen offerte. Niet inbegrepen: {prijzen.nietInbegrepen}.</p>
+    </div>
+  </div>
+</form>

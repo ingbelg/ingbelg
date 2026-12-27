@@ -1,0 +1,17 @@
+---
+/* Startpagina — WAT KOST UW DAK? (onder de 3D-opbouw). De rekentool zelf: src/components/site/DakPrijs.astro */
+import DakPrijs from '../site/DakPrijs.astro';
+import { prijsStand } from '../../lib/prijs-stand';
+---
+{prijsStand !== '0' && (
+  <section class="section dp-sec" id="dakprijs">
+    <div class="container">
+      <header class="sechead">
+        <p class="eyebrow"><span class="eyebrow__bar"></span>Richtprijs &middot; 1 minuut</p>
+        <h2 class="h2">Wat kost <em>uw dak?</em></h2>
+        <p class="sechead__sub">Stel uw dak samen. U krijgt een richtprijs met 6&nbsp;% btw en, als u isoleert, de mogelijke dakpremie erbij.</p>
+      </header>
+      <DakPrijs plaats="pagina" in3d />
+    </div>
+  </section>
+)}
