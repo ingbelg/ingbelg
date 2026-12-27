@@ -13,9 +13,9 @@ import prijzen from '../../data/richtprijzen.json';
 import { FORM_SERVICES } from '../../data/navigation';
 import Icon from './Icon.astro';
 import PremieCalc from './PremieCalc.astro';
+import DakPrijs from './DakPrijs.astro';
+import { prijsStand } from '../../lib/prijs-stand';
 
-const prijsActief = prijzen.actief || import.meta.env.DEV;
-const prijsTypes = Object.entries(prijzen.types);
 /* Interne notities (sleutels met _) horen niet in de broncode van de pagina. */
 const prijzenPubliek = Object.fromEntries(Object.entries(prijzen).filter(([k]) => !k.startsWith('_')));
 const wa = `https://wa.me/${facts.phoneE164.replace('+', '')}`;
@@ -43,7 +43,7 @@ const VRAGEN = {
 } as const;
 ---
 <template id="offerteTpl">
-  <dialog class="ovl" aria-labelledby="ovlTitle" data-prijs-actief={prijsActief ? '1' : '0'}>
+  <dialog class="ovl" aria-labelledby="ovlTitle" data-prijs-actief={prijsStand}>
     <div class="ovl__box">
       <header class="ovl__bar">
         <button type="button" class="ovl__back" data-ovl-back hidden><Icon name="back" /><span>Terug</span></button>
@@ -142,44 +142,10 @@ const VRAGEN = {
             </div>
           ))}
 
-          {(
-            <Fragment>
-              <div class="oq__step" data-step="pdak" hidden>
-                <h2 class="ovl__title">Wat voor dak heeft u?</h2>
-                <div class="oopts">
-                  {prijsTypes.map(([id, t]) => (
-                    <button type="button" class="oopt" data-pick="pdak" data-value={id}>
-                      {t.img ? <img src={`/assets/offerte/${t.img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async"> : <span class="oopt__dot"></span>}
-                      <span>{t.label}</span>
-                      <Icon name="chevron" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-              {prijsTypes.filter(([, t]) => t.bedekking.length > 1).map(([id, t]) => (
-                <div class="oq__step" data-step={`pbedekking-${id}`} hidden>
-                  <h2 class="ovl__title">Welke dakbedekking wilt u?</h2>
-                  <div class="oopts">
-                    {t.bedekking.map((b) => (
-                      <button type="button" class="oopt" data-pick="pbedekking" data-value={b.id}>
-                        {b.img ? <img src={`/assets/offerte/${b.img}.webp`} alt="" width="360" height="240" loading="lazy" decoding="async"> : <span class="oopt__dot"></span>}
-                        <span>{b.label}</span>
-                        <Icon name="chevron" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-              <div class="oq__step" data-step="pisolatie" hidden>
-                <h2 class="ovl__title">Isoleren we meteen mee?</h2>
-                <p class="ovl__sub">Met isolatie ({prijzen.isolatie}) kunt u een dakpremie krijgen, en uw zolder blijft warm.</p>
-                <div class="oopts">
-                  <button type="button" class="oopt" data-pick="pisolatie" data-value="ja"><span class="oopt__dot"></span><span>Ja, met isolatie</span><Icon name="chevron" /></button>
-                  <button type="button" class="oopt" data-pick="pisolatie" data-value="nee"><span class="oopt__dot"></span><span>Nee, enkel het dak vernieuwen</span><Icon name="chevron" /></button>
-                </div>
-              </div>
-            </Fragment>
-          )}
+          <div class="oq__step" data-step="prijs" hidden>
+            <h2 class="ovl__title">Wat kost uw dak?</h2>
+            <DakPrijs />
+          </div>
 
           <div class="oq__step" data-step="grootte" hidden>
             <h2 class="ovl__title" data-oq-grootte-title>Hoe groot is het dak ongeveer?</h2>

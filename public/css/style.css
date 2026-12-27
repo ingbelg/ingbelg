@@ -1342,3 +1342,106 @@ html.ovl-open{overflow:hidden}
 }
 @media (max-width:420px){.mozaiek__txt{padding:30px 10px 9px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){.mozaiek__foto img,.project__foto img{transition:none}.mozaiek__foto:hover img,.project__foto:hover img{transform:none}}
+
+/* ============================================================
+   WAT KOST UW DAK? (site/DakPrijs.astro + public/js/dakprijs.js)
+   ============================================================ */
+.dp [hidden]{display:none !important}
+.dp{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,430px);gap:clamp(32px,5vw,72px);align-items:start}
+.dp__form{counter-reset:dp;min-width:0}
+.dp__step{padding:30px 0 34px;border-top:1px solid var(--line)}
+.dp__step:last-child{padding-bottom:0}
+.dp__h{display:flex;align-items:baseline;gap:12px;margin:0 0 18px;font-size:26px;font-weight:700}
+.dp__h::before{counter-increment:dp;content:counter(dp,decimal-leading-zero);font-size:16px;color:var(--red)}
+.dp__lbl{margin:22px 0 10px;font-weight:700;font-size:16px;color:var(--ink)}
+.dp__lbl--first{margin-top:0}
+.dp__hint{margin:12px 0 0;font-size:14.5px;line-height:1.55;color:var(--slate)}
+.dp input[type=radio],.dp__check input{position:absolute;opacity:0;pointer-events:none}
+
+.dp__seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#ECEEF1}
+.dp__seg--3{grid-template-columns:1fr 1.2fr 1.4fr}
+.dp__seg label{position:relative;cursor:pointer;display:flex}
+.dp__seg span{flex:1;display:grid;place-items:center;min-height:46px;padding:8px 12px;border-radius:999px;text-align:center;font-family:var(--font-head);font-size:16.5px;font-weight:600;line-height:1.15;color:var(--ink);transition:background .25s var(--ease),color .25s var(--ease)}
+.dp__seg label:hover span{background:rgba(255,255,255,.7)}
+.dp__seg input:checked+span{background:var(--ink);color:#fff;box-shadow:0 3px 8px rgba(14,17,22,.18)}
+
+.dp__tiles{display:grid;gap:12px}
+.dp__tiles--3{grid-template-columns:repeat(3,1fr)}
+.dp__tiles--4{grid-template-columns:repeat(4,1fr)}
+.dp__tile{position:relative;display:flex;cursor:pointer}
+.dp__box{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px 14px;border-radius:var(--r);background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);transition:box-shadow .25s var(--ease),background .25s var(--ease)}
+.dp__box svg{display:block;width:100%;height:62px}
+.dp__box b{font-family:var(--font-head);font-size:16.5px;font-weight:600;line-height:1.2;text-align:center;color:var(--ink)}
+.dp__tile:hover .dp__box{box-shadow:inset 0 0 0 1.5px rgba(211,55,44,.45)}
+.dp__tile input:checked+.dp__box{background:#FFF7F6;box-shadow:inset 0 0 0 2px var(--red)}
+.dp input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+
+.dp__m2{display:flex;align-items:center;gap:20px}
+.dp__range{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:32px;margin:0;background:transparent;cursor:pointer}
+.dp__range::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--red) var(--p,24%),#E1E4E9 var(--p,24%))}
+.dp__range::-moz-range-track{height:8px;border-radius:8px;background:linear-gradient(90deg,var(--red) var(--p,24%),#E1E4E9 var(--p,24%))}
+.dp__range::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(14,17,22,.35)}
+.dp__range::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--red);border:4px solid #fff;box-shadow:0 2px 8px rgba(14,17,22,.35)}
+.dp__range:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:8px}
+.dp__num{flex:none;display:flex;align-items:center;width:118px;padding:0 14px;border-radius:11px;background:var(--soft);border:1.5px solid var(--line)}
+.dp__num:focus-within{border-color:var(--red)}
+.dp__num input{width:100%;min-width:0;height:48px;padding:0;border:0;outline:0;background:none;font-weight:700;font-size:18px;-moz-appearance:textfield;appearance:textfield}
+.dp__num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dp__num i{font-style:normal;color:var(--slate)}
+
+.dp__extra{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+.dp__stepper{display:flex;align-items:center;gap:6px}
+.dp__stepper output{width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.dp__stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--ink);transition:border-color .25s var(--ease),color .25s var(--ease)}
+.dp__stepper button:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.dp__stepper button:disabled{opacity:.35;cursor:default}
+.dp__stepper button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dp__check{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;margin-top:10px;cursor:pointer;font-weight:600;font-size:16px}
+.dp__check span::before{content:"";display:inline-block;vertical-align:-5px;width:22px;height:22px;margin-right:12px;border-radius:6px;border:1.5px solid #C3C9D1;background:#fff no-repeat center/14px}
+.dp__check input:checked+span::before{border-color:var(--red);background-color:var(--red);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5 10 17.5 19.5 7' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
+.dp__side{position:sticky;top:108px}
+.dp__card{padding:clamp(22px,2.6vw,34px);border-radius:var(--r-lg);background:var(--soft)}
+.dp__cardlbl{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.dp__cardlbl::before{content:"";width:30px;height:3px;border-radius:2px;background:var(--red)}
+.dp__bedrag{margin:0;font-family:var(--font-head);font-size:clamp(30px,3vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.dp__meta{margin:8px 0 18px;font-size:15px;color:var(--slate)}
+.dp__rows{margin:0 0 20px;border-bottom:1px solid #DDE1E6}
+.dp__rows li{display:flex;justify-content:space-between;gap:18px;padding:9px 0;border-top:1px solid #DDE1E6;font-size:15px;line-height:1.45}
+.dp__rows strong{font-weight:700;color:var(--ink);text-align:right}
+.dp__premie{margin:0 0 18px;padding:12px 15px;border-radius:11px;font-size:14.5px;line-height:1.5;background:rgba(30,158,90,.08);border:1.5px solid rgba(30,158,90,.3)}
+.dp__krijgt{margin:0 0 8px;font-weight:700;font-size:15.5px;color:var(--ink)}
+.dp__checks{display:grid;gap:7px;margin:0 0 20px;font-size:15px;line-height:1.45}
+.dp__checks li{display:flex;gap:10px}
+.dp__checks svg{flex:none;width:18px;height:18px;margin-top:2px;color:#1E9E5A}
+.dp__sent{margin:0;font-size:15px;line-height:1.55}
+.dp__fine{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--slate)}
+.dp__3d{display:inline-block;margin-top:16px;padding:6px 0;font-family:var(--font-head);font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(211,55,44,.45)}
+.dp__3d span{color:var(--red)}
+.dp__3d:hover{color:var(--red)}
+
+/* in het venster: breed genoeg = keuzes links en kaart rechts, anders kaart eronder */
+.ovl--breed{width:min(1120px,calc(100vw - 32px))}
+.ovl .dp{gap:clamp(26px,4vw,48px);margin-top:10px;grid-template-columns:minmax(0,1fr) minmax(320px,380px)}
+.ovl .dp__step{padding:22px 0 24px}
+.ovl .dp__step:first-child{border-top:0;padding-top:8px}
+.ovl .dp__side{top:0}
+.ovl .dp__bedrag{font-size:clamp(28px,2.7vw,34px)}
+@media (max-width:980px){
+  .ovl--breed{width:min(680px,calc(100vw - 32px))}
+  .ovl .dp{grid-template-columns:minmax(0,1fr)}
+  .ovl .dp__side{position:static}
+}
+@media (max-width:640px){.ovl--breed{width:100vw}}
+@media (max-width:620px){
+  .dp__tiles--4{grid-template-columns:repeat(2,1fr)}
+  .dp__tiles--3{gap:8px}
+  .dp__tiles--3 .dp__box{padding:12px 5px 11px}
+  .dp__tiles--3 .dp__box svg{height:50px}
+  .dp__tiles--3 .dp__box b{font-size:15px}
+  .dp__h{font-size:23px}
+  .dp__seg span{font-size:15.5px;padding:8px 6px}
+  .dp__m2{gap:14px}
+  .dp__num{width:104px;padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){.dp *{transition:none}}
