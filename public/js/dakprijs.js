@@ -81,13 +81,19 @@
       if (!m2) { range.value = num.value = r.m2; }
       range.style.setProperty('--p', ((range.value - range.min) / (range.max - range.min) * 100) + '%');
 
-      $('[data-dp-meta]', root).textContent = [r.t.label, (r.geschat ? '± ' : '') + r.m2 + ' m²', 'incl. ' + r.btwPct + ' % btw'].join(' · ');
+      /* Zonder gegevens: de kaart vat enkel de keuzes samen. Met gegevens: dezelfde kaart toont de richtprijs. */
+      var m2Tekst = (r.geschat ? '± ' : '') + r.m2 + ' m²';
+      $('[data-dp-lbl]', root).textContent = open ? 'Uw richtprijs' : 'Uw keuze';
+      $('[data-dp-bedrag]', root).textContent = open ? span(r.totaal) : r.t.label;
+      $('[data-dp-meta]', root).textContent = open ? [r.t.label, m2Tekst, 'incl. ' + r.btwPct + ' % btw'].join(' · ') : m2Tekst + (r.geschat ? ', een gemiddeld dak' : '');
+      $('[data-dp-metiso]', root).hidden = !r.iso;
+      $('[data-dp-voorbehoud]', root).hidden = !open;
       var rows = open ? rij(r.iso ? 'Dak vernieuwen en isoleren' : 'Dak vernieuwen', span(r.dak)) : '';
       if (open && r.asbest) rows += rij('Asbest verwijderen en afvoeren', span(r.asbest));
       rows += rij('Dakbedekking', hellend ? 'Dakpannen, ' + a.kleur.toLowerCase() : r.b.label);
       if (hellend) rows += rij('Vorm', a.vorm);
       rows += rij('Isolatie', r.iso ? r.isolatie : 'Zonder');
-      if (!(open && r.asbest)) rows += rij('Asbest', r.asbest ? 'Meegerekend' : a.asbest === 'Nee' ? 'Nee' : 'Kijken we na');
+      if (!(open && r.asbest)) rows += rij('Asbest', r.asbest ? 'Ja, verwijderen' : a.asbest === 'Nee' ? 'Nee' : 'Kijken we na');
       if (a.extras || a.toegang) rows += rij('In uw offerte', [a.extras, a.toegang ? 'moeilijke toegang' : ''].filter(Boolean).join(', '));
       $('[data-dp-rows]', root).innerHTML = rows;
 
@@ -96,7 +102,6 @@
       $('[data-dp-klaar]', root).hidden = !open;
       var pr = $('[data-dp-premie]', root);
       pr.hidden = !(open && r.premie);
-      if (open) $('[data-dp-bedrag]', root).textContent = span(r.totaal);
       if (open && r.premie) pr.innerHTML = premieTekst(r);
     }
 

@@ -116,18 +116,24 @@ const rijen = [2, 1, 0], kolommen = [0, 1, 2, 3, 4];
 
   <div class="dp__side">
     <div class="dp__card" data-dp-card>
-      <p class="dp__cardlbl">Uw richtprijs</p>
-      <p class="dp__bedrag" data-dp-bedrag><span aria-hidden="true">€ <i></i> – € <i></i></span></p>
+      <p class="dp__cardlbl" data-dp-lbl>Uw keuze</p>
+      <p class="dp__bedrag" data-dp-bedrag></p>
       <p class="dp__meta" data-dp-meta></p>
       <ul class="dp__rows" data-dp-rows aria-live="polite"></ul>
       <p class="dp__premie" data-dp-premie hidden></p>
       <div data-dp-slot>
+        <p class="dp__krijgt">Dit krijgt u</p>
+        <ul class="dp__checks">
+          <li><Icon name="check" /><span>Uw richtprijs, met 6&nbsp;% btw</span></li>
+          <li data-dp-metiso><Icon name="check" /><span>De dakpremie die mogelijk is</span></li>
+          <li><Icon name="check" /><span>Een gratis plaatsbezoek</span></li>
+        </ul>
         <button class="btn btn--primary btn--block" type="submit"><span>Toon mijn richtprijs</span><Icon name="arrow" /></button>
-        <p class="dp__fine">Laat hierna uw naam en nummer achter: uw prijs verschijnt meteen. Gratis en vrijblijvend.</p>
+        <p class="dp__fine">U vult eerst uw gegevens in. Daarna ziet u uw richtprijs meteen.</p>
       </div>
       <p class="dp__sent" data-dp-klaar hidden><strong>Uw aanvraag is binnen.</strong> We bellen u binnen {facts.callbackWorkdays} werkdag. Wijzigt u hier nog iets, zeg het ons dan aan de telefoon.</p>
       <a class="dp__3d" href="/#dakopbouw" data-dp-3d data-dp-hellend>Bekijk deze kleur in 3D <span aria-hidden="true">↗</span></a>
-      <p class="dp__fine">Een richtprijs, geen offerte. Niet inbegrepen: {prijzen.nietInbegrepen}.</p>
+      <p class="dp__fine" data-dp-voorbehoud hidden>Een richtprijs, geen offerte. Niet inbegrepen: {prijzen.nietInbegrepen}.</p>
     </div>
   </div>
 </form>
