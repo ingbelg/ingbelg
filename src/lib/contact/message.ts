@@ -12,7 +12,8 @@ export function channelLabel(herkomst: string): string {
   if (/ChatGPT-advertentie/i.test(h)) return 'ChatGPT';
   const source = h.split(/[\s/(]/)[0].toLowerCase();
   if (source === 'chatgpt' || source === 'openai') return 'ChatGPT';
-  if (source === 'gbp') return 'Google-profiel';
+  // Websitelink in het Google-bedrijfsprofiel: google / organic / gbp_zottegem; posts: gbp / post.
+  if (source === 'gbp' || (source === 'google' && /\/\s*gbp[_-]/i.test(h))) return 'Google-profiel';
   if (source === 'google' && /\/\s*cpc\b/i.test(h)) return 'Google Ads';
   return source.replace(/[^a-z0-9.-]/g, '').slice(0, 30);
 }
