@@ -84,7 +84,12 @@
   function ready() {
     if (!roof.shadowRoot) return;
     var style = document.createElement('style');
-    style.textContent = '#dakprijs{display:none}.dbottom{margin-bottom:var(--site-bar,0px)}';
+    style.textContent = '#dakprijs{display:none}.dbottom{margin-bottom:var(--site-bar,0px)}' +
+      // prijsknop boven: volle rode knop zoals de rest van de site (vraag van de klant, 30/12/2026)
+      '.dtop .dlink{display:inline-block;padding:15px 26px;border-radius:32px;background:var(--red,#D3372C);color:#fff;font-size:18px;font-weight:700;line-height:1.1;white-space:nowrap;text-shadow:none;box-shadow:0 10px 28px -8px #000a;transition:background .2s}' +
+      '.dtop .dlink span,.dtop .dlink:hover{color:#fff}.dtop .dlink:hover{background:var(--red-dark,#A8271E)}' +
+      '.dtop .dlink:focus-visible{outline:3px solid #fff;outline-offset:3px}' +
+      '@media(max-width:760px){.dtop .dlink{padding:13px 18px;font-size:16px}}@media(max-width:350px){.dtop .dlink{padding:12px 14px;font-size:15px}}';
     roof.shadowRoot.appendChild(style);
     useOwnCalculator(roof.shadowRoot);
     var delta = roof.offsetHeight - before;
